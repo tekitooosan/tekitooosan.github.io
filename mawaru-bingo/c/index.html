@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ビンゴカード | まわるビンゴ</title>
+<style>
+/* まわるビンゴ(app14)= 参加する人のスマホに出るビンゴカード。この 1 枚だけで動く(ほかのファイルは、字体 1 つだけ。無くても動く)。
+   アプリの中(メニュー → このスマホのカード)と、Web(QR コードの行き先 = tekitooosan.github.io/mawaru-bingo/c/)で、同じファイルを使う。
+   番地の後ろ: a・b = 番号の範囲 / g = 抽選の印(同じ会の間は、開き直しても同じカード)/ l = ja・en / app=1 = アプリの中(店への案内を出さない)
+   カードは、開いた人のスマホの中で、乱数(暗号用)で作る。どこにも送らない。押した印は、そのスマホの中だけに残す。 */
+@font-face { font-family: "Anton"; src: url("Anton-Regular.ttf"); font-display: swap; }
+:root { --o: #f4580b; --ink: #111111; --paper: #f4f2ed; --soft: #ece8df; --mute: #8b867d; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
+main { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px); }
+h1 { margin: 0 0 2px; font-size: 13px; font-weight: 800; color: var(--mute); letter-spacing: 0.06em; }
+#state { min-height: 46px; display: flex; align-items: baseline; gap: 12px; font-weight: 900; font-size: 30px; line-height: 1.2; }
+#state small { font-size: 15px; color: var(--mute); font-weight: 800; }
+#state.bingo { color: var(--o); }
+#card { margin-top: 8px; background: #fff; border-radius: 20px; padding: 10px; display: grid; gap: 6px; box-shadow: 0 2px 0 rgba(0,0,0,0.05); }
+#card.s5 { grid-template-columns: repeat(5, 1fr); }
+#card.s3 { grid-template-columns: repeat(3, 1fr); }
+.lt { text-align: center; font-family: "Anton", "Avenir Next Condensed", "Arial Narrow", Impact, sans-serif; font-size: 30px; line-height: 1.25; color: #fff; background: var(--o); border-radius: 10px; }
+.c { position: relative; aspect-ratio: 1; border: 0; padding: 0; margin: 0; border-radius: 50%; background: var(--soft); color: var(--ink); font-family: "Anton", "Avenir Next Condensed", "Arial Narrow", Impact, sans-serif; font-size: clamp(22px, 8vw, 40px); line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s; touch-action: manipulation; }
+#card.s3 .c { font-size: clamp(34px, 13vw, 66px); }
+.c:active { transform: scale(0.93); }
+.c.on { background: var(--o); color: #fff; }
+.c.free { font-family: inherit; font-weight: 900; font-size: 13px; letter-spacing: 0.04em; background: var(--ink); color: #fff; }
+.c.line { box-shadow: 0 0 0 4px var(--ink); }
+#tools { margin-top: 14px; display: flex; gap: 8px; }
+#tools button { flex: 1; min-height: 48px; border: 0; border-radius: 24px; background: #fff; color: var(--ink); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+#tools button.ask { background: var(--ink); color: #fff; }
+p.note { margin: 14px 4px 0; font-size: 13px; line-height: 1.6; color: var(--mute); font-weight: 600; }
+#store { display: block; margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 15px; line-height: 1.45; }
+#store small { display: block; color: var(--mute); font-weight: 600; font-size: 12.5px; margin-top: 2px; }
+#store b { color: var(--o); }
+.hide { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="head"></h1>
+  <div id="state"></div>
+  <div id="card"></div>
+  <div id="tools"><button id="fresh"></button></div>
+  <p class="note" id="note"></p>
+  <a id="store" class="hide" href="https://apps.apple.com/app/id6846949270"></a>
+</main>
+<script>
+(function () {
+  "use strict";
+  var Q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
+  var lang = (Q.get("l") || navigator.language || "en").slice(0, 2) === "ja" ? "ja" : "en", inApp = Q.get("app") === "1";
+  var W = {
+    ja: { head: "ビンゴカード", none: "番号が出たら、押してください。", reach: "リーチ", bingo: "ビンゴ!", lines: "{0} 列", fresh: "新しいカードにする", ask: "もう一度押すと、替わります", note: "カードは、このスマホの中で作りました。1 人ずつちがいます。押した印は、このスマホにだけ残ります。", bad: "この範囲では、カードを作れません。", store: "この会の抽選機は <b>まわるビンゴ</b>", storeSub: "iPhone・iPad のビンゴ抽選機。広告なし。App Store で見る" },
+    en: { head: "BINGO CARD", none: "Tap a number when it is called.", reach: "One away", bingo: "BINGO!", lines: "{0} lines", fresh: "New Card", ask: "Tap again to replace it", note: "This card was made on your phone and is different for everyone. Your marks stay on this phone only.", bad: "Cards can't be made for this range.", store: "Drawn with <b>Tumble Bingo</b>", storeSub: "A bingo caller for iPhone and iPad. No ads. See it on the App Store" }
+  }[lang];
+  document.documentElement.lang = lang;
+  function int(v, d) { v = parseInt(v, 10); return isFinite(v) ? v : d; }
+  var from = Math.max(0, Math.min(9000, int(Q.get("a"), 1))), to = Math.max(from, Math.min(from + 998, int(Q.get("b"), 75)));
+  var game = String(Q.get("g") || "0").replace(/[^0-9a-f]/g, "").slice(0, 16) || "0", key = "mbcard:" + game + ":" + from + ":" + to;
+  var n = to - from + 1, size = n >= 25 ? 5 : n >= 9 ? 3 : 0, letters = size === 5 && from === 1 && to === 75 ? "BINGO" : "";
+  function rand32() { var a = new Uint32Array(1); (window.crypto || window.msCrypto).getRandomValues(a); return a[0]; }
+  /* 0 以上 m 未満を、同じ確率で(端数の分は引き直す) */
+  function pick(m) { var lim = Math.floor(4294967296 / m) * m, x; do { x = rand32(); } while (x >= lim); return x % m; }
+  function make() {
+    var cols = [];
+    for (var c = 0; c < size; c++) {
+      var a = from + Math.floor(n * c / size), b = from + Math.floor(n * (c + 1) / size) - 1, pool = [], col = [];
+      for (var v = a; v <= b; v++) pool.push(v);
+      for (var r = 0; r < size; r++) { var k = pick(pool.length); col.push(pool[k]); pool[k] = pool[pool.length - 1]; pool.pop(); }
+      cols.push(col);
+    }
+    var mid = (size - 1) / 2; cols[mid][mid] = 0;
+    return { cols: cols, marks: [] };
+  }
+  function ok(d) {
+    if (!d || !Array.isArray(d.cols) || d.cols.length !== size || !Array.isArray(d.marks)) return false;
+    var seen = {};
+    for (var c = 0; c < size; c++) { if (!Array.isArray(d.cols[c]) || d.cols[c].length !== size) return false; for (var r = 0; r < size; r++) { var v = d.cols[c][r]; if (typeof v !== "number" || seen[v] || (v !== 0 && (v < from || v > to))) return false; seen[v] = 1; } }
+    return true;
+  }
+  var mem = null;
+  function read() { try { var d = JSON.parse(localStorage.getItem(key)); if (ok(d)) return d; } catch (e) { /* 読めない時は作り直す */ } return ok(mem) ? mem : null; }
+  function write(d) { mem = d; try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { /* 残せない時は、開いている間だけ */ } }
+  var data = null, cells = [];
+  function has(v) { return v === 0 || data.marks.indexOf(v) >= 0; }
+  function lines() {
+    var rows = [], i, c, out = { bingo: 0, reach: 0, hit: {} };
+    for (i = 0; i < size; i++) { rows.push(data.cols.map(function (col, x) { return [x, i]; })); rows.push(data.cols[i].map(function (_, y) { return [i, y]; })); }
+    rows.push(data.cols.map(function (_, x) { return [x, x]; })); rows.push(data.cols.map(function (_, x) { return [x, size - 1 - x]; }));
+    rows.forEach(function (r) {
+      var miss = r.filter(function (p) { return !has(data.cols[p[0]][p[1]]); }).length;
+      if (miss === 0) { out.bingo++; r.forEach(function (p) { out.hit[p[0] + "," + p[1]] = 1; }); } else if (miss === 1) out.reach++;
+    });
+    return out;
+  }
+  function paint() {
+    var L = lines(), st = $("state");
+    cells.forEach(function (o) { o.el.classList.toggle("on", o.v !== 0 && has(o.v)); o.el.classList.toggle("line", !!L.hit[o.c + "," + o.r]); o.el.setAttribute("aria-pressed", has(o.v) ? "true" : "false"); });
+    st.className = L.bingo ? "bingo" : "";
+    if (L.bingo) st.innerHTML = W.bingo + (L.bingo > 1 ? " <small>" + W.lines.replace("{0}", L.bingo) + "</small>" : "");
+    else if (L.reach) st.innerHTML = W.reach + " <small>× " + L.reach + "</small>";
+    else st.innerHTML = "<small>" + W.none + "</small>";
+  }
+  function build() {
+    var el = $("card"); el.textContent = ""; el.className = "s" + size; cells = [];
+    if (letters) for (var i = 0; i < 5; i++) { var d = document.createElement("div"); d.className = "lt"; d.textContent = letters[i]; el.appendChild(d); }
+    for (var r = 0; r < size; r++) for (var c = 0; c < size; c++) (function (c, r) {
+      var v = data.cols[c][r], b = document.createElement("button");
+      b.className = "c" + (v === 0 ? " free" : ""); b.textContent = v === 0 ? "FREE" : String(v);
+      if (v !== 0) b.addEventListener("click", function () { var k = data.marks.indexOf(v); if (k >= 0) data.marks.splice(k, 1); else data.marks.push(v); write(data); paint(); });
+      el.appendChild(b); cells.push({ el: b, v: v, c: c, r: r });
+    })(c, r);
+    paint();
+  }
+  $("head").textContent = W.head + (letters ? "" : "  " + from + "–" + to);
+  $("note").textContent = W.note;
+  if (!size) { $("state").innerHTML = "<small>" + W.bad + "</small>"; $("tools").classList.add("hide"); return; }
+  data = read(); if (!data) { data = make(); write(data); }
+  build();
+  var fresh = $("fresh"), armed = 0; fresh.textContent = W.fresh;
+  fresh.addEventListener("click", function () {
+    if (!armed) { armed = setTimeout(function () { armed = 0; fresh.textContent = W.fresh; fresh.className = ""; }, 2600); fresh.textContent = W.ask; fresh.className = "ask"; return; }
+    clearTimeout(armed); armed = 0; fresh.textContent = W.fresh; fresh.className = "";
+    data = make(); write(data); build();
+  });
+  if (!inApp) { var s = $("store"); s.innerHTML = W.store + "<small>" + W.storeSub + "</small>"; s.classList.remove("hide"); }
+  window.CARD = { data: function () { return data; }, lines: lines, size: size };
+})();
+</script>
+</body>
+</html>

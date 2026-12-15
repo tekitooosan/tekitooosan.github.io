@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まわるビンゴ | 広告なしのビンゴ抽選機アプリ(iPhone・iPad)</title>
+<meta name="description" content="本物みたいに回る 3D のビンゴ抽選機。広告が出ないので、忘年会や二次会でテレビにそのまま映せます。会の BGM を止めません。ビンゴ(1〜75)は最後まで無料。QR コードでカードも配れます。">
+<meta property="og:title" content="まわるビンゴ | 広告なしのビンゴ抽選機">
+<meta property="og:description" content="本物みたいに回る 3D のビンゴ抽選機。広告なし・BGM を止めない・テレビに映せる。ビンゴは最後まで無料。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tekitooosan.github.io/mawaru-bingo/">
+<meta property="og:image" content="https://tekitooosan.github.io/mawaru-bingo/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6846949270">
+<link rel="icon" href="img/icon-180.png">
+<style>
+:root { --o: #f4580b; --ink: #111111; --paper: #f4f2ed; --mute: #6f6a61; --card: #ffffff; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Segoe UI", Roboto, sans-serif; line-height: 1.7; }
+a { color: inherit; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header.top { padding: 18px 0; display: flex; align-items: center; gap: 12px; font-weight: 800; }
+header.top img { width: 44px; height: 44px; border-radius: 10px; }
+header.top .sp { flex: 1; }
+header.top a.lang { font-size: 14px; color: var(--mute); font-weight: 700; }
+.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center; padding: 18px 0 40px; }
+.hero h1 { margin: 0; font-size: clamp(34px, 6vw, 62px); line-height: 1.14; font-weight: 900; letter-spacing: -0.01em; }
+.hero h1 b { color: var(--o); }
+.hero p.lead { margin: 18px 0 0; font-size: clamp(16px, 2.2vw, 20px); font-weight: 700; }
+.hero img { width: 100%; max-width: 380px; display: block; margin: 0 auto; border-radius: 28px; box-shadow: 0 18px 40px rgba(40, 26, 10, 0.18); }
+.cta { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 0 28px; min-height: 60px; border-radius: 30px; background: var(--o); color: #fff; font-weight: 900; font-size: 19px; text-decoration: none; box-shadow: 0 5px 0 #c2410a; }
+.cta:active { transform: translateY(3px); box-shadow: 0 2px 0 #c2410a; }
+.free { margin: 12px 0 0; font-size: 14px; color: var(--mute); font-weight: 700; }
+h2 { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.3; font-weight: 900; margin: 56px 0 18px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cell { background: var(--card); border-radius: 18px; padding: 20px 20px 22px; }
+.cell h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.4; font-weight: 900; }
+.cell h3::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--o); margin-right: 9px; }
+.cell p { margin: 0; font-size: 15px; color: #3a3832; font-weight: 600; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
+.shots img { width: 100%; border-radius: 22px; display: block; box-shadow: 0 10px 26px rgba(40, 26, 10, 0.12); }
+.wide img { width: 100%; border-radius: 18px; display: block; box-shadow: 0 10px 26px rgba(40, 26, 10, 0.12); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 18px; overflow: hidden; font-size: 15.5px; font-weight: 700; }
+th, td { text-align: left; padding: 13px 16px; border-top: 1px solid #ece8df; vertical-align: top; }
+tr:first-child th, tr:first-child td { border-top: 0; }
+th { width: 34%; color: var(--mute); font-weight: 800; }
+td b { color: var(--o); }
+.faq p { background: var(--card); border-radius: 16px; padding: 16px 18px; margin: 0 0 10px; font-size: 15.5px; font-weight: 600; }
+.faq b { display: block; font-weight: 900; margin-bottom: 2px; }
+footer { margin: 64px 0 40px; font-size: 13.5px; color: var(--mute); font-weight: 600; }
+footer a { margin-right: 14px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } .shots { grid-template-columns: 1fr 1fr; } th { width: 40%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="img/icon-180.png" alt=""><span>まわるビンゴ</span><span class="sp"></span><a class="lang" href="#en">English</a></header>
+
+  <section class="hero">
+    <div>
+      <h1>広告が出ない、<br><b>ビンゴ抽選機</b>。</h1>
+      <p class="lead">本物みたいに回る 3D の抽選機です。<br>忘年会でも二次会でも、テレビにそのまま映せます。<br>会の BGM は、止まりません。</p>
+      <a class="cta" href="https://apps.apple.com/jp/app/id6846949270">App Store で見る</a>
+      <p class="free">iPhone・iPad。ビンゴ(1〜75)は、最後まで無料です。</p>
+    </div>
+    <img src="img/ja-1.png" alt="まわるビンゴの画面。橙の輪の抽選機と、出た番号の一覧" width="645" height="1398">
+  </section>
+
+  <h2>幹事さんが困る所を、先につぶしました。</h2>
+  <div class="grid">
+    <div class="cell"><h3>広告が出ません</h3><p>人前で、関係のない広告が映りません。無料のままでも出ません。</p></div>
+    <div class="cell"><h3>BGM を止めません</h3><p>ほかのアプリで流している音楽と、いっしょに鳴ります。音量のつまみつき。</p></div>
+    <div class="cell"><h3>消えません</h3><p>出た番号は、玉が出るたびに保存。うっかり閉じても、続きから始まります。</p></div>
+    <div class="cell"><h3>テレビで見やすい</h3><p>横にすると、左に抽選機、右に大きな番号と一覧。画面は暗くなりません。</p></div>
+    <div class="cell"><h3>カードも配れます</h3><p>QR コードを読むと、参加する人のスマホにカードが出ます。アプリは要りません。</p></div>
+    <div class="cell"><h3>抽選は公平です</h3><p>のこりの中から、同じ確率で 1 つ。iPhone の暗号用の乱数で決めています。</p></div>
+  </div>
+
+  <h2>横にすれば、テレビ向き。</h2>
+  <div class="wide"><img src="img/ja-wide.png" alt="横向きの画面。左に抽選機、右に大きな番号と一覧" width="1398" height="645"></div>
+
+  <h2>リーチも、ビンゴも、景品のくじも。</h2>
+  <div class="shots">
+    <img src="img/ja-3.png" alt="「ビンゴ! 1 人目」の大きな字" width="645" height="1398">
+    <img src="img/ja-5.png" alt="QR コードでカードを配る画面" width="645" height="1398">
+    <img src="img/ja-6.png" alt="景品のくじ。1 等が当たった画面" width="645" height="1398">
+  </div>
+
+  <h2>料金</h2>
+  <table>
+    <tr><th>無料</th><td>ビンゴ(1〜75)を最後まで。音・一覧・リーチとビンゴの演出・QR コードのカード・1 つ戻す。<b>広告なし</b>。</td></tr>
+    <tr><th>フル版(買い切り)</th><td>番号の読み上げ・番号くじ(1〜30・0〜99 など)・じぶんのくじ(景品・名前・席替え)・カードの印刷(PDF)・自動で続ける・会の名前の表示。支払いは 1 回だけで、月額ではありません。</td></tr>
+  </table>
+
+  <h2>よくある質問</h2>
+  <div class="faq">
+    <p><b>音が出ません。</b>iPhone がマナーモードの時は、音が出ません。メニューの「マナーモードでも鳴らす」を入にしてください。</p>
+    <p><b>お店で買ったカードは使えますか。</b>はい。1〜75 のカードが、そのまま使えます。</p>
+    <p><b>参加する人も、アプリが要りますか。</b>いいえ。QR コードで開くカードは、ふつうのブラウザで動きます。Android でも使えます。</p>
+    <p><b>インターネットは要りますか。</b>抽選機は、通信なしで動きます。QR コードのカードを開く時だけ、参加する人のスマホが通信します。</p>
+  </div>
+
+  <section id="en" lang="en">
+    <h2>Tumble Bingo: a bingo caller with no ads.</h2>
+    <p style="font-weight:700;font-size:17px;margin:0 0 14px">A 3D bingo machine that really tumbles. Put it on a TV at the office party without worrying about what pops up. Your music keeps playing.</p>
+    <div class="grid">
+      <div class="cell"><h3>No ads, ever</h3><p>Not even in the free version.</p></div>
+      <div class="cell"><h3>Music keeps playing</h3><p>The app's sounds mix with audio from other apps. Volume slider included.</p></div>
+      <div class="cell"><h3>Nothing gets lost</h3><p>Every ball is saved as it drops. Close the app and carry on later.</p></div>
+      <div class="cell"><h3>Made for the big screen</h3><p>Turn it sideways: machine on the left, a huge number and the board on the right.</p></div>
+      <div class="cell"><h3>Cards by QR code</h3><p>Players scan a code and get a card on their own phone. No app needed.</p></div>
+      <div class="cell"><h3>A fair draw</h3><p>Equal odds for every remaining ball, from the device's cryptographic random numbers.</p></div>
+    </div>
+    <p style="margin-top:20px"><a class="cta" href="https://apps.apple.com/us/app/id6846949270">View on the App Store</a></p>
+    <p class="free">iPhone and iPad. 75-ball bingo is free to the last ball. The full version (one-time purchase) adds number calling, any number range, your own raffles, printable cards and auto-draw.</p>
+  </section>
+
+  <footer>
+    <a href="support.html">サポート / Support</a><a href="privacy.html">プライバシーポリシー / Privacy</a><a href="../">tekitooosan</a><br>
+    QR コードは株式会社デンソーウェーブの登録商標です。
+  </footer>
+</div>
+</body>
+</html>
