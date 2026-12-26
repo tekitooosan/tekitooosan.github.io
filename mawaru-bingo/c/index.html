@@ -11,7 +11,7 @@
    番地の後ろ: a・b = 番号の範囲 / g = 抽選の印(同じ会の間は、開き直しても同じカード)/ l = ja・en / app=1 = アプリの中(店への案内を出さない)
    カードは、開いた人のスマホの中で、乱数(暗号用)で作る。どこにも送らない。押した印は、そのスマホの中だけに残す。 */
 @font-face { font-family: "Anton"; src: url("Anton-Regular.ttf"); font-display: swap; }
-:root { --o: #f4580b; --ink: #111111; --paper: #f4f2ed; --soft: #ece8df; --mute: #8b867d; }
+:root { --o: #f4580b; --ink: #111111; --paper: #f4f2ed; --soft: #ece8df; --mute: #6b665e; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
 main { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px); }
@@ -54,8 +54,8 @@ p.note { margin: 14px 4px 0; font-size: 13px; line-height: 1.6; color: var(--mut
   var Q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
   var lang = (Q.get("l") || navigator.language || "en").slice(0, 2) === "ja" ? "ja" : "en", inApp = Q.get("app") === "1";
   var W = {
-    ja: { head: "ビンゴカード", none: "番号が出たら、押してください。", reach: "リーチ", bingo: "ビンゴ!", lines: "{0} 列", fresh: "新しいカードにする", ask: "もう一度押すと、替わります", note: "カードは、このスマホの中で作りました。1 人ずつちがいます。押した印は、このスマホにだけ残ります。", bad: "この範囲では、カードを作れません。", store: "この会の抽選機は <b>まわるビンゴ</b>", storeSub: "iPhone・iPad のビンゴ抽選機。広告なし。App Store で見る" },
-    en: { head: "BINGO CARD", none: "Tap a number when it is called.", reach: "One away", bingo: "BINGO!", lines: "{0} lines", fresh: "New Card", ask: "Tap again to replace it", note: "This card was made on your phone and is different for everyone. Your marks stay on this phone only.", bad: "Cards can't be made for this range.", store: "Drawn with <b>Tumble Bingo</b>", storeSub: "A bingo caller for iPhone and iPad. No ads. See it on the App Store" }
+    ja: { head: "ビンゴカード", none: "番号が出たら、押してください。", reach: "リーチ", bingo: "ビンゴ!", lines: "{0} 列", fresh: "新しいカードにする", ask: "もう一度押すと、替わります", note: "1 人ずつ、ちがうカードです。<br>押した印は、このスマホにだけ残ります。", bad: "この範囲では、カードを作れません。", store: "この会の抽選機は <b>まわるビンゴ</b>", storeSub: "iPhone・iPad のビンゴ抽選機。広告なし。App Store で見る" },
+    en: { head: "BINGO CARD", none: "Tap a number when it is called.", reach: "One away", bingo: "BINGO!", lines: "{0} lines", fresh: "New Card", ask: "Tap again to replace it", note: "Everyone gets a different card.<br>Your marks stay on this phone only.", bad: "Cards can't be made for this range.", store: "Drawn with <b>Tumble Bingo</b>", storeSub: "A bingo caller for iPhone and iPad. No ads. See it on the App Store" }
   }[lang];
   document.documentElement.lang = lang;
   function int(v, d) { v = parseInt(v, 10); return isFinite(v) ? v : d; }
@@ -117,7 +117,7 @@ p.note { margin: 14px 4px 0; font-size: 13px; line-height: 1.6; color: var(--mut
     paint();
   }
   $("head").textContent = W.head + (letters ? "" : "  " + from + "–" + to);
-  $("note").textContent = W.note;
+  $("note").innerHTML = W.note;
   if (!size) { $("state").innerHTML = "<small>" + W.bad + "</small>"; $("tools").classList.add("hide"); return; }
   data = read(); if (!data) { data = make(); write(data); }
   build();
