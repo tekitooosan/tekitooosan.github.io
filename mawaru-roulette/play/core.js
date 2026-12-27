@@ -12,9 +12,11 @@
   else root.MR_CORE = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  /* 名前と項目の長さ = 全角で 20 字ぶん。半角の字(英数字・記号・アクセントの付いた字・半角カナ)は 2 つで 1 字ぶんと数える
+     = 英語は 40 字まで(同じ事を書くのに、英語は日本語の約 2 倍の字が要る。盤の上で取る幅は、どちらも同じくらい) */
   const MAX_TEXT = 20, MAX_NAME = 20, FREE_ITEMS = 20, MAX_ITEMS = 100, FREE_WHEELS = 3, MAX_WHEELS = 50, MAX_W = 999, HIST = 300;
-  /* 項目の色(名前 → 色)。青・水色・紫は使わない */
-  const COLORS = { orange: "#f4580b", white: "#fbfaf6", black: "#161616", yellow: "#ffc21a", red: "#d6202a", green: "#1f9d57", pink: "#f0679a", gold: "#c9a227" };
+  /* 項目の色(名前 → 色)。青・水色・紫は使わない。白い字を乗せる色(橙・赤・緑・桃)は、白との明るさの比が 3 以上(大きな字の目安) */
+  const COLORS = { orange: "#f4580b", white: "#fbfaf6", black: "#161616", yellow: "#ffc21a", red: "#d6202a", green: "#1f9d57", pink: "#ed5c93", gold: "#c9a227" };
   const COLOR_KEYS = Object.keys(COLORS);
   /* 明るい色(上に乗せる字は黒) */
   const LIGHT = { white: 1, yellow: 1, gold: 1 };
@@ -33,7 +35,24 @@
   }
   function newId(src) { let s = ""; for (let i = 0; i < 2; i++) s += ("0000000" + ((src || rand32)() >>> 0).toString(16)).slice(-8); return s.slice(0, 12); }
   const clampInt = (v, a, b, d) => { if (v == null || v === "" || typeof v === "boolean") return d; v = Math.floor(Number(v)); return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
-  function cleanText(t, max) { return Array.from(String(t == null ? "" : t).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim()).slice(0, max || MAX_TEXT).join(""); }
+  /* 切った後にも、端の空白を落とす。落とさないと、ちょうど切れ目が空白の時に末尾の空白が残り、保存して読み直すと 1 字 縮む
+     (= もう一度通すと形が変わる。「Dinner Tonight」を 2 回コピーした名前で起きた。嵐の「開き直したら、中身が変わった」) */
+  function cleanText(t, max) {
+    /* 相手のいない代用の符号(絵文字の半分)は捨てる = 盤に描けず、リンクにすると別の字に化ける */
+    const whole = Array.from(String(t == null ? "" : t)).filter(ch => !(ch.length === 1 && ch >= "\ud800" && ch <= "\udfff")).join("");
+    return fitText(whole.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim(), max).trim();
+  }
+  /* 半角として数える字: U+10FF まで(ラテン・ギリシャ・キリル・タイ など)・約物(U+2000〜206F)・字形選択子・半角カナと半角ハングル。
+     どれも UTF-16 で 1 つ = 「幅で数えた長さ」は、いつも String の length 以上(入力欄の maxlength = 40 が、入る字を止めない) */
+  const narrow = ch => { const c = ch.codePointAt(0); return c < 0x1100 || (c >= 0x2000 && c <= 0x206f) || (c >= 0xfe00 && c <= 0xfe0f) || (c >= 0xff61 && c <= 0xffdc) || (c >= 0xffe8 && c <= 0xffee); };
+  /** 幅で数えた長さ(半角 = 1・全角 = 2) */
+  function textUnits(t) { let u = 0; for (const ch of String(t == null ? "" : t)) u += narrow(ch) ? 1 : 2; return u; }
+  /** 幅で切る(max = 全角の字数。字は整えない = 打っている途中の欄にも使える) */
+  function fitText(t, max) {
+    const cs = Array.from(String(t == null ? "" : t)), lim = (max || MAX_TEXT) * 2; let used = 0, n = 0;
+    for (; n < cs.length; n++) { const u = narrow(cs[n]) ? 1 : 2; if (used + u > lim) break; used += u; }
+    return n < cs.length ? cs.slice(0, n).join("") : cs.join("");
+  }
 
   /** 次の行の色(前の行と、最後の行なら最初の行とも、ちがう色) */
   function nextColor(items, i) {
@@ -299,6 +318,6 @@
   }
 
   return { MAX_TEXT, MAX_NAME, FREE_ITEMS, MAX_ITEMS, FREE_WHEELS, MAX_WHEELS, MAX_W, HIST, COLORS, COLOR_KEYS, LIGHT, MODES, PHY, DT, TARGET,
-    rand32, pick, newId, cleanText, cleanItems, nextColor, newWheel, restoreWheel, active, itemOf, layout, slotAt, nearPeg, pegCount, itemAt, restX, okRest, frac,
+    rand32, pick, newId, cleanText, textUnits, fitText, cleanItems, nextColor, newWheel, restoreWheel, active, itemOf, layout, slotAt, nearPeg, pegCount, itemAt, restX, okRest, frac,
     phys, start, step, follow, run, choose, plan, commit, undo, reset, refill, stats, encode, decode };
 });

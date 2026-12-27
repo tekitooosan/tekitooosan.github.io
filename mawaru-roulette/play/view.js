@@ -22,7 +22,7 @@
   function std(color, rough, extra) { return new T.MeshStandardMaterial(Object.assign({ color, roughness: rough, metalness: 0, envMapIntensity: 0.5 }, extra || {})); }
 
   /* ---- 盤の面の絵(2048 × 2048)。項目は、上から時計回り。名前は、項目が上(針の下)に来た時に読める向き ---- */
-  const ASCII = /^[\x20-\x7e]+$/, TURN = /[ー―−‐\-〜~…()()「」『』【】<>＜＞=＝:;:;]/;
+  const CJK = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/, TURN = /[ー―−‐\-〜~…()()「」『』【】<>＜＞=＝:;:;]/;
   function fontOf(text, size, wide) { return (/^[0-9 .,:+\-%#]+$/.test(text) ? "400 " + size + "px Anton, " : "900 " + size + "px ") + JP + (wide ? "" : ""); }
   function faceTexture(L, items) {
     const S = 2048, c = canvas(S, S), g = c.getContext("2d"), C0 = S / 2, RR = S / 2 - 2;
@@ -54,6 +54,7 @@
     const chord = (r, f) => (f >= 0.5 ? 2 * r : 2 * r * Math.sin(Math.PI * f));
     /* 横書き(輪に沿う向き。項目が上に来た時に、ふつうに読める)。長い名前は 2〜3 行に分ける = 行は外側から順に。入るいちばん大きい字を探す */
     const rt = n <= 2 ? RR * 0.52 : RR * 0.58;
+    const cuttable = (a, b) => a === " " || b === " " || CJK.test(a) || CJK.test(b) || a.length > 1 || b.length > 1;
     const split = (text, k) => {
       if (k === 1) return [text];
       const words = text.split(" ");
@@ -62,8 +63,16 @@
         for (const w of words) { if (cur && out.length < k - 1 && (cur + " " + w).length > per * 1.12) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; }
         out.push(cur); if (out.length === k) return out;
       }
-      const cs = Array.from(text), size = Math.ceil(cs.length / k), out = [];
-      for (let i = 0; i < cs.length; i += size) out.push(cs.slice(i, i + size).join("").trim());
+      /* 空白が無い時は、字の数で分ける。ただし、分けて良いのは和文の字の間だけ = 英語の 1 語(や数字)の途中では分けない(「Burg / ers」にしない)。
+         切れ目が語の途中に当たったら、前後 2 字まで ずらして探し、無ければ「分けられない」(null)= 1 行のまま小さくする */
+      const cs = Array.from(text), size = Math.ceil(cs.length / k), out = []; let from = 0;
+      for (let j = 1; j < k && j * size < cs.length; j++) {
+        const ideal = j * size; let cut = -1;
+        for (let d = 0; d <= 2 && cut < 0; d++) for (const q of d ? [ideal + d, ideal - d] : [ideal]) if (cut < 0 && q > from && q < cs.length && cuttable(cs[q - 1], cs[q])) cut = q;
+        if (cut < 0) return null;
+        out.push(cs.slice(from, cut).join("").trim()); from = cut;
+      }
+      out.push(cs.slice(from).join("").trim());
       return out.filter(Boolean);
     };
     const flat = [];
@@ -72,7 +81,8 @@
       let best = { s: 0, lines: [t] };
       for (let k = 1; k <= 3; k++) {
         if (k > 1 && len < k * 3) break;
-        const lines = split(t, k); g.font = fontOf(t, 100);
+        const lines = split(t, k); if (!lines || lines.length < k) continue;
+        g.font = fontOf(t, 100);
         const ws = lines.map(x => Math.max(1, g.measureText(x).width));
         let lo = 0, hi = RR * 0.24;
         for (let q = 0; q < 14; q++) {
@@ -100,35 +110,57 @@
       }
       return;
     }
-    const r1 = RR * 0.862, r0 = RR * (n > 40 ? 0.34 : 0.26), smin = RR * 0.024;
+    /* 輪から中心へ書く向き。長い名前は、2 本(英語 = 2 行・和文 = 2 列)に分けた方が大きく書ける時だけ、分ける */
+    const r1 = RR * 0.862, r0 = RR * (n > 40 ? 0.34 : 0.26), smin = RR * 0.024, room = r1 - r0, top = RR * 0.115;
     for (let a = 0; a < n; a++) {
       const it = items[L.act[a]], tm = A(L.u[a] + L.f[a] / 2), f = L.f[a];
+      const two = Array.from(it.t).length >= 6 ? split(it.t, 2) : null;
       g.fillStyle = light[it.c] ? "#111111" : "#ffffff";
-      if (ASCII.test(it.t)) {
-        /* 英数字だけ = 横の字を、輪から中心へ向けて寝かせる */
+      if (!CJK.test(it.t)) {
+        /* 和文の字が無い名前(英数字・アクセントの付いた字 など)= 横の字を、輪から中心へ向けて寝かせる(1 字ずつ縦に積まない) */
         g.font = fontOf(it.t, 100);
-        const w100 = Math.max(1, g.measureText(it.t).width);
-        let s = Math.min(RR * 0.115, (r1 - r0) / w100 * 100);
-        for (let k = 0; k < 8; k++) s = Math.min(s, chord(r1 - Math.min(r1 - r0, w100 * s / 100), f) * 0.9);      /* 字の内側の端で、項目の幅に収まる大きさ */
-        s = Math.max(smin, s);
-        let text = it.t; g.font = fontOf(text, s);
-        while (text.length > 1 && g.measureText(text).width > r1 - r0) { text = text.slice(0, -1); }
-        g.save(); g.translate(C0, C0); g.rotate(tm + Math.PI); g.textAlign = "left"; g.fillText(text, -r1, s * 0.03); g.textAlign = "center"; g.restore();
+        const size = lines => {
+          const w100 = Math.max.apply(null, lines.map(x => Math.max(1, g.measureText(x).width)));
+          let sz = Math.min(top, room / w100 * 98);      /* 2% の余り = 測った幅の端数で、最後の 1 字が落ちないように */
+          for (let k = 0; k < 8; k++) sz = Math.min(sz, chord(r1 - Math.min(room, w100 * sz / 100), f) * 0.9 / (lines.length > 1 ? 2.2 : 1));      /* 字の内側の端で、項目の幅に収まる大きさ */
+          return sz;
+        };
+        let lines = [it.t], s = size(lines);
+        if (two && two.length === 2) { const s2 = size(two); if (s2 > s * 1.12) { s = s2; lines = two; } }
+        s = Math.max(smin, s); g.font = fontOf(it.t, s);
+        g.save(); g.translate(C0, C0); g.rotate(tm + Math.PI); g.textAlign = "left";
+        lines.forEach((line, j) => {
+          const cs = Array.from(line);      /* 入らない分は、字の単位で落とす(絵文字を半分にしない) */
+          while (cs.length > 1 && g.measureText(cs.join("")).width > room * 1.01) cs.pop();
+          g.fillText(cs.join(""), -r1, s * 0.03 + (j - (lines.length - 1) / 2) * s * 1.1);
+        });
+        g.textAlign = "center"; g.restore();
         continue;
       }
-      let chars = Array.from(it.t), s = Math.min(RR * 0.115, (r1 - r0) / chars.length);
-      for (let k = 0; k < 8; k++) s = Math.min(s, chord(r1 - (chars.length - 0.5) * s, f) * 0.86);
+      const size = cols => {
+        const len = Math.max.apply(null, cols.map(c => c.length));
+        let sz = Math.min(top, room / len);
+        for (let k = 0; k < 8; k++) sz = Math.min(sz, chord(r1 - (len - 0.5) * sz, f) * 0.86 / (cols.length > 1 ? 2.2 : 1));
+        return sz;
+      };
+      let cols = [Array.from(it.t)], s = size(cols);
+      if (two && two.length === 2) { const c2 = two.map(x => Array.from(x)), s2 = size(c2); if (s2 >= smin && s2 > s * 1.12) { s = s2; cols = c2; } }
       if (s < smin) {
+        let chars = cols[0];
         s = Math.max(smin * 0.82, Math.min(smin, chord(r1 - 2 * smin, f) * 0.9));
-        const fit = Math.max(1, Math.floor((r1 - r0) / s));
+        const fit = Math.max(1, Math.floor(room / s));
         if (chars.length > fit) chars = chars.slice(0, Math.max(1, fit - 1)).concat("…");
+        cols = [chars];
       }
       g.font = "900 " + s + "px " + JP;
       g.save(); g.translate(C0, C0); g.rotate(tm);
-      for (let i = 0; i < chars.length; i++) {
-        const ch = chars[i], r = r1 - (i + 0.5) * s;
-        g.save(); g.translate(r, 0); g.rotate(Math.PI / 2 + (TURN.test(ch) ? Math.PI / 2 : 0)); g.fillText(ch, 0, s * 0.03); g.restore();
-      }
+      cols.forEach((chars, j) => {
+        const y = cols.length > 1 ? (0.5 - j) * s * 1.1 : 0;      /* 1 列目が右(縦書きは、右の列から読む) */
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i], r = r1 - (i + 0.5) * s;
+          g.save(); g.translate(r, y); g.rotate(Math.PI / 2 + (TURN.test(ch) ? Math.PI / 2 : 0)); g.fillText(ch, 0, s * 0.03); g.restore();
+        }
+      });
       g.restore();
     }
   }

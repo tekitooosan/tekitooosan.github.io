@@ -83,6 +83,8 @@
   document.addEventListener("pointerdown", e => { if (e.isTrusted) downT = e.timeStamp; }, { capture: true, passive: true });
   document.addEventListener("click", e => {
     if (!e.isTrusted) return;
+    /* A sheet that is sliding away stays under the finger for 0.26 s. Its controls belong to a screen that is gone (their handlers read a draft that no longer exists): drop the tap. */
+    if (!MR.sheetOn && e.target && e.target.closest && e.target.closest("#sheet")) { e.stopPropagation(); e.preventDefault(); return; }
     const now = performance.now(), tt = now - downT >= 0 && now - downT < 2000 ? downT : now;
     if (redraws !== tapSeen && tt - chT < 300 && tt - tapT0 < 900 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 28) { chT = Math.max(chT, tt); e.stopPropagation(); e.preventDefault(); return; }
     tapT0 = tt; tapX = e.clientX; tapY = e.clientY; tapSeen = redraws;
@@ -280,7 +282,7 @@
       return;
     }
     chip.className = ""; chip.style.setProperty("--wc", C.COLORS[it.c]);
-    main.className = Array.from(it.t).length > 9 ? "long" : ""; main.textContent = it.t;
+    main.className = C.textUnits(it.t) > 18 ? "long" : ""; main.textContent = it.t;      /* 全角で 9 字ぶんより長い名前は、小さい字で 2 行まで */
     sub.innerHTML = t("nth", w.n) + (w.drop ? " ・ " + t("left", C.active(w).length) : "");
     if (pop && chip.animate) {
       chip.animate([{ transform: "scale(0.3)", opacity: 0.4 }, { transform: "scale(1.12)", opacity: 1, offset: 0.7 }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" });
@@ -313,14 +315,65 @@
   /* ---- 当たった項目を、画面いっぱいに ---- */
   let winT = 0, confRaf = 0;
   function winOn(w, it, nth) {
-    const el = $("win"), n = Array.from(it.t).length;
+    const el = $("win");
     MR.redrawn();
     el.style.setProperty("--wc", C.COLORS[it.c]); el.style.setProperty("--wt", C.LIGHT[it.c] ? "#111111" : "#ffffff");
-    el.style.setProperty("--ws", n <= 3 ? "30vmin" : n <= 5 ? "21vmin" : n <= 8 ? "15vmin" : n <= 12 ? "11vmin" : "8.6vmin");
-    $("winTag").textContent = w.drop ? t("winNth", nth) : t("winTag"); $("winBig").textContent = it.t;
+    $("winTag").textContent = w.drop ? t("winNth", nth) : t("winTag");
     $("winSub").textContent = w.drop ? t("left", C.active(w).length).replace(/<\/?b>/g, "") : "";
+    bigText = it.t; fitBig();
     el.classList.add("on"); confetti(it.c);
     clearTimeout(winT); winT = setTimeout(() => winOff(), 2600);
+  }
+  /* ---- 大きな表示の字: 大きさと折り方 ----
+     大きさは、その iPhone の字体で実際に測った幅から決める(字の数からは決めない = 字体で幅が違う。PC の字体は iPhone より細い)。
+       まず 1 行(上限 30vmin)。長い名前は、2〜3 行に折った方が 1.4 倍より大きく書ける時だけ折る(1 行は全角 4.5 字ぶん以上)。
+     折って良い所は、空白と文節の切れ目だけ(「全 / 員」と折らない)= 語に分ける iOS の部品(Intl.Segmenter)で分け、助詞などのひらがなは前の語に付ける。
+     英語の長い 1 語は、入るまで小さくする。行の長さは、そろえる(最後の行に 1 字だけ残さない)。 */
+  let bigText = "";
+  /* 行の頭に来て良い語 = 字・数字・絵文字・開く括弧で始まる語。ひらがな・長音・小さいカナで始まる語(助詞・送りがな)は、前の語に付ける */
+  let START = /^[A-Za-z0-9\u00c0-\u024f\u0370-\u052f\u30a0-\u30ff\u3400-\u9fff\uac00-\ud7af\uff10-\uff19\uff21-\uff5a\uff66-\uff9f(\uff08\[{\u300c\u300e\u3010"'#@$\u00a5+]/;
+  try { START = new RegExp("^[\\p{L}\\p{N}\\p{Extended_Pictographic}(\\uff08\\[{\\u300c\\u300e\\u3010\\u3008\\u300a\\u201c\\u2018\"'#@$\\u00a5+]", "u"); } catch (e) { /* keep the plain one */ }
+  const TAIL = /^[\u3041-\u309f\u30fc\u30a1\u30a3\u30a5\u30a7\u30a9\u30c3\u30e3\u30e5\u30e7]/;
+  function phrases(big, text) {
+    big.textContent = "";
+    let toks = null;
+    try { if (root.Intl && Intl.Segmenter) toks = Array.from(new Intl.Segmenter("ja", { granularity: "word" }).segment(text), x => x.segment); } catch (e) { toks = null; }
+    if (!toks || !toks.length) { big.textContent = text; return; }
+    /* 文節ごとに、折れない箱に入れる(箱の間でだけ折れる)。字そのものは変えない = 読み上げ・写しは、元の名前のまま */
+    let cur = "";
+    const flush = () => { if (!cur) return; const sp = document.createElement("span"); sp.style.whiteSpace = "nowrap"; sp.textContent = cur; big.appendChild(sp); big.appendChild(document.createElement("wbr")); cur = ""; };
+    toks.forEach((tk, i) => {
+      cur += tk;
+      const next = toks[i + 1];
+      const honor = next && (/^[\u304a\u3054\u5fa1][\u3400-\u9fff]/.test(next) || (/^[\u304a\u3054\u5fa1]$/.test(next) && toks[i + 2] && /^[\u3400-\u9fff]/.test(toks[i + 2])));      /* 「お菓子」「ご飯」の前では切って良い */
+      if (!next || (!honor && (!START.test(next) || TAIL.test(next)))) return;
+      if (/[(\uff08\[{\u300c\u300e\u3010\u3008\u300a\u201c\u2018"'#@$\u00a5]$/.test(cur)) return;                              /* 開く括弧の後ろでは切らない */
+      if (/^[\u304a\u3054\u5fa1]$/.test(tk)) return;                                                              /* 「お」「ご」の後ろでは切らない(お米・ご飯) */
+      if (/[0-9\uff10-\uff19]\s*$/.test(cur) && /^[\u3040-\u30ff\u3400-\u9fff]/.test(next)) return;      /* 数の後ろの助数詞の前では切らない(20 回・3 つ・1 番) */
+      flush();
+    });
+    flush();
+  }
+  function fitBig() {
+    const el = $("win"), big = $("winBig"), cs = getComputedStyle(el), LH = 1.12, vmin = Math.min(innerWidth, innerHeight) / 100;
+    const W = Math.max(60, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), H = Math.max(60, (el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * 0.6);
+    phrases(big, bigText);
+    big.style.maxWidth = ""; big.style.overflowWrap = "normal"; big.style.whiteSpace = "nowrap"; big.style.fontSize = "100px";
+    const w100 = Math.max(1, big.scrollWidth), cap = Math.min(30 * vmin, H / LH);
+    big.style.whiteSpace = "";
+    let size = Math.min(cap, W / w100 * 98), lines = 1;
+    const most = Math.max(1, Math.min(3, Math.floor(w100 / 450)));      /* 1 行は、全角 4.5 字ぶん以上 */
+    for (let k = 2; k <= most; k++) { const sk = Math.min(cap, W * k / w100 * 86, H / (k * LH)); if (sk > size * (k === 2 ? 1.4 : 1.25)) { size = sk; lines = k; } else break; }      /* 折るのは、字がはっきり大きくなる時だけ */
+    const over = () => big.scrollWidth > big.clientWidth + 1 || big.offsetHeight > lines * size * LH + 2;
+    big.style.fontSize = size.toFixed(1) + "px";
+    for (let i = 0; i < 24 && size > 4.5 * vmin && over(); i++) { size *= 0.95; big.style.fontSize = size.toFixed(1) + "px"; }
+    if (big.scrollWidth > big.clientWidth + 1) { big.textContent = bigText; big.style.overflowWrap = ""; return; }      /* 下限まで小さくしても入らない時だけ、語の途中で折る(はみ出させない) */
+    const full = big.offsetWidth, tall = big.offsetHeight;
+    if (tall > size * LH * 1.5 && full > 40) {      /* 2 行以上 = 行の長さをそろえる(高さが変わらない、一番せまい幅) */
+      let lo = full * 0.4, hi = full;
+      for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; big.style.maxWidth = mid + "px"; if (big.offsetHeight > tall + 1 || big.scrollWidth > big.clientWidth + 1) lo = mid; else hi = mid; }
+      big.style.maxWidth = Math.ceil(hi) + "px";
+    }
   }
   function winOff(quiet) { clearTimeout(winT); const el = $("win"); if (el.classList.contains("on")) { if (!quiet) MR.redrawn(); el.classList.remove("on"); } }
   MR.winOff = winOff;
@@ -421,7 +474,7 @@
     const r = $("stage").getBoundingClientRect();
     V.setRect(Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height));
   };
-  function resized() { if (!MR.ready) return; V.resize(innerWidth, innerHeight, root.devicePixelRatio); MR.fit(); }
+  function resized() { if (!MR.ready) return; V.resize(innerWidth, innerHeight, root.devicePixelRatio); MR.fit(); if ($("win").classList.contains("on")) fitBig(); }
   root.addEventListener("resize", resized);
   root.addEventListener("orientationchange", () => setTimeout(resized, 60));
   if (root.visualViewport) {

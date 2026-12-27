@@ -6,7 +6,7 @@
   const MR = root.MR, C = MR.C, S = MR.S, h = MR.h, t = MR.t, $ = MR.$, U = MR.ui = {};
 
   /* ---- 1 枚の面・知らせ ---- */
-  let sheetOpt = null, sheetGen = 0;
+  let sheetOpt = null;
   /** opt = { title, body: [..], foot: [..], back: 戻る先(関数), keep: 影を押しても閉じない } */
   MR.sheet = function (opt) {
     sheetOpt = opt;
@@ -15,12 +15,14 @@
     MR.set($("sheetBody"), opt.body || []); MR.set($("sheetFoot"), opt.foot || []);
     $("sheetFoot").classList.toggle("hide", !(opt.foot && opt.foot.length));
     $("sheetBody").scrollTop = opt.scroll || 0;
-    const my = ++sheetGen;      /* 開く動きは次のコマから。その前に閉じられた時は、開かない(面が出たまま残らないように) */
-    requestAnimationFrame(() => { if (my !== sheetGen || !MR.sheetOn) return; sh.classList.add("on"); $("shade").classList.add("on"); });
+    /* 面の印(MR.sheetOn)と見た目(class "on")は、同じ時に変える(見た目だけを次のコマに回さない)。回していた時は、その 1 コマの間、
+       印は開いているのに面は出ていなかった(開いてすぐ閉じると、面が出たまま残る事もあった)。先に置き場を 1 回 測らせる = 新しい中身の高さの下から、今までどおり出て来る */
+    if (!sh.classList.contains("on")) void sh.offsetWidth;
+    sh.classList.add("on"); $("shade").classList.add("on");
     MR.sheetOn = true; MR.sheetName = opt.name || ""; MR.onStore = opt.onStore || null;      // 店の様子が変わった時の描き直しは、開いている面の物だけ
   };
   MR.closeSheet = function () {
-    MR.redrawn(); sheetGen++;
+    MR.redrawn();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $("sheet").classList.remove("on"); $("shade").classList.remove("on"); MR.sheetOn = false; MR.sheetName = ""; MR.onStore = null;
     const f = sheetOpt && sheetOpt.onClose; sheetOpt = null; if (typeof f === "function") f();
@@ -145,6 +147,18 @@
 
   /* ---- ルーレットを作る・変える ---- */
   let ed = null;
+  /** 入力欄を「全角 max 字ぶん」で止める(半角は 2 つで 1 字ぶん = core.js の数え方)。かな漢字の変換の途中は触らず、確定した時に切る。put = 欄の字を受け取る */
+  function fitInput(el, max, put) {
+    const fix = ev => {
+      if (!(ev && ev.isComposing)) {
+        const v = C.fitText(el.value, max);
+        if (v !== el.value) { const at = Math.min(v.length, el.selectionStart == null ? v.length : el.selectionStart); el.value = v; try { el.setSelectionRange(at, at); } catch (e) { /* not focusable now */ } }
+      }
+      put(el.value);
+    };
+    el.addEventListener("input", fix); el.addEventListener("compositionend", fix);
+    return el;
+  }
   const addRow = text => { const r = { k: 0, t: text || "", w: 1, c: "", off: false }; ed.rows.push(r); r.c = C.nextColor(ed.rows, ed.rows.length - 1); return r; };
   /** 項目を足せるか(足せない時は、訳を言う。無料で 20 個を越える時は、フル版の面)。前から 20 個より多いルーレット(届いた物)は、その数まで */
   function roomFor(again) {
@@ -162,13 +176,13 @@
     }
     const again = () => U.edit(ed.src, ed.back, true);
     const list = h("div", { class: "box" }), total = h("p", { class: "note" });
-    const sum = () => { total.textContent = t("total", ed.rows.filter(r => C.cleanText(r.t)).length); };
+    const sum = () => { if (ed) total.textContent = t("total", ed.rows.filter(r => C.cleanText(r.t)).length); };      /* 面を閉じた後に届く字(変換の確定など)でも、落ちない */
     const draw = () => {
       list.textContent = "";
       ed.rows.forEach((r, i) => {
         const mark = h("i", { style: "--bc:" + C.COLORS[r.c] });
         const col = h("button", { class: "col", "aria-label": "color", onclick: () => { MR.tap(); r.c = C.COLOR_KEYS[(C.COLOR_KEYS.indexOf(r.c) + 1) % C.COLOR_KEYS.length]; mark.style.setProperty("--bc", C.COLORS[r.c]); } }, mark);
-        const name = h("input", { class: "txt", type: "text", maxlength: String(C.MAX_TEXT), placeholder: t("itemPh"), value: r.t, enterkeyhint: "done", autocomplete: "off", autocapitalize: "off", spellcheck: "false", oninput: ev => { r.t = ev.target.value; sum(); }, onkeydown: ev => { if (ev.key === "Enter") ev.target.blur(); } });
+        const name = fitInput(h("input", { class: "txt", type: "text", maxlength: String(C.MAX_TEXT * 2), placeholder: t("itemPh"), value: r.t, enterkeyhint: "done", autocomplete: "off", autocapitalize: "off", spellcheck: "false", onkeydown: ev => { if (ev.key === "Enter") ev.target.blur(); } }), C.MAX_TEXT, v => { r.t = v; sum(); });
         const wt = ed.weights ? h("input", { class: "wt", type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "3", "aria-label": t("weight"), value: String(r.w), oninput: ev => { r.w = Math.max(1, Math.min(C.MAX_W, parseInt(ev.target.value, 10) || 1)); }, onchange: ev => { ev.target.value = String(r.w); }, onkeydown: ev => { if (ev.key === "Enter") ev.target.blur(); } }) : null;
         const del = h("button", { class: "del", "aria-label": t("del"), html: MR.icon("trash"), onclick: () => { MR.tap(); ed.rows.splice(i, 1); draw(); } });
         list.appendChild(h("div", { class: "item" }, col, name, wt, del));
@@ -176,7 +190,7 @@
       list.classList.toggle("hide", !ed.rows.length); sum();
     };
     draw();
-    const nameIn = h("input", { class: "txt", type: "text", maxlength: String(C.MAX_NAME), placeholder: t("namePh"), value: ed.name, enterkeyhint: "done", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": t("name"), oninput: ev => { ed.name = ev.target.value; }, onkeydown: ev => { if (ev.key === "Enter") ev.target.blur(); } });
+    const nameIn = fitInput(h("input", { class: "txt", type: "text", maxlength: String(C.MAX_NAME * 2), placeholder: t("namePh"), value: ed.name, enterkeyhint: "done", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": t("name"), onkeydown: ev => { if (ev.key === "Enter") ev.target.blur(); } }), C.MAX_NAME, v => { if (ed) ed.name = v; });
     MR.sheet({
       title: t(ed.src ? "editTitle" : "editNew"), name: "edit", back: ed.back, keep: true, onStore: null,
       body: [

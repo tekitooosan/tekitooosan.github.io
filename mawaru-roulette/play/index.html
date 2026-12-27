@@ -97,6 +97,7 @@ a { color: inherit; }
 #shade.on { opacity: 1; pointer-events: auto; }
 #sheet { position: fixed; left: 0; right: 0; bottom: var(--kb); max-height: calc(var(--vvh) - var(--st) - 10px); background: var(--paper); border-radius: 22px 22px 0 0; transform: translateY(105%); transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1); z-index: 11; display: flex; flex-direction: column; }
 #sheet.on { transform: none; }
+#sheet:not(.on) input, #sheet:not(.on) textarea { pointer-events: none; }      /* 閉じかけの面の欄には、もう入れない(下がっている間に触っても、キーボードが出ない) */
 #sheetHead { flex: none; display: flex; align-items: center; gap: 8px; padding: 14px calc(var(--sr) + 12px) 8px calc(var(--sl) + 18px); min-height: 60px; }
 #sheetHead h2 { flex: 1; min-width: 0; margin: 0; font-weight: 900; font-size: 22px; line-height: 1.2; }
 #sheetBody { position: relative; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px calc(var(--sr) + 14px) 14px calc(var(--sl) + 14px); }
@@ -146,7 +147,7 @@ textarea.txt { height: 150px; padding: 10px 12px; line-height: 1.5; resize: none
 .tips li.b { color: var(--ink); font-weight: 700; }
 .row .nm small, .lead, .pts li, .tips li, #heroMain.hint, #toast { text-wrap: balance; }
 .note { text-wrap: pretty; }
-.lead { margin: 2px 6px 12px; font-size: 15px; line-height: 1.6; font-weight: 700; }
+.lead { margin: 2px 6px 12px; font-size: 15px; line-height: 1.6; font-weight: 700; overflow-wrap: anywhere; }
 .pts { margin: 0; padding: 4px 0; list-style: none; }
 .pts li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 14px; font-weight: 700; font-size: 15.5px; line-height: 1.4; }
 .pts li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--o); }
@@ -178,7 +179,7 @@ textarea.txt { height: 150px; padding: 10px 12px; line-height: 1.5; resize: none
 .qr { display: flex; flex-direction: column; align-items: center; padding: 16px 10px 14px; }
 .qr canvas { width: min(64vmin, 300px); height: min(64vmin, 300px); image-rendering: pixelated; background: #fff; border-radius: 8px; }
 .qr .url { margin-top: 10px; font-size: 12px; color: var(--mute); overflow-wrap: anywhere; text-align: center; -webkit-user-select: text; user-select: text; max-height: 3.2em; overflow: hidden; }
-#toast { position: fixed; left: 50%; bottom: calc(var(--sb) + 110px); transform: translate(-50%, 20px); background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; z-index: 40; max-width: 88vw; text-align: center; }
+#toast { position: fixed; left: 50%; bottom: calc(var(--sb) + 110px); transform: translate(-50%, 20px); background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; z-index: 40; max-width: 88vw; text-align: center; overflow-wrap: anywhere; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 #fail { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; text-align: center; background: var(--paper); font-weight: 700; z-index: 50; }
 </style>
