@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まわるルーレット | 広告なしの 3D ルーレット(iPhone・iPad・ブラウザ)</title>
+<meta name="description" content="本物みたいに回る 3D のルーレット。釘とペラがカチカチ鳴って、最後の 1 本を越えるかどうかまで見せます。広告なし。順番決め・席替え・景品の抽選・罰ゲームに。ブラウザでもそのまま回せます。">
+<meta property="og:title" content="まわるルーレット | 広告なしの 3D ルーレット">
+<meta property="og:description" content="本物みたいに回る 3D のルーレット。広告なし・テレビに映せる・抽選は公平。ブラウザでも回せます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tekitooosan.github.io/mawaru-roulette/">
+<meta property="og:image" content="https://tekitooosan.github.io/mawaru-roulette/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6846949896">
+<link rel="icon" href="img/icon-180.png">
+<style>
+:root { --o: #f4580b; --ink: #111111; --paper: #f4f2ed; --mute: #6f6a61; --card: #ffffff; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Segoe UI", Roboto, sans-serif; line-height: 1.7; }
+a { color: inherit; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header.top { padding: 18px 0; display: flex; align-items: center; gap: 12px; font-weight: 800; }
+header.top img { width: 44px; height: 44px; border-radius: 10px; }
+header.top .sp { flex: 1; }
+header.top a.lang { font-size: 14px; color: var(--mute); font-weight: 700; }
+.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center; padding: 18px 0 40px; }
+.hero h1 { margin: 0; font-size: clamp(34px, 6vw, 62px); line-height: 1.14; font-weight: 900; letter-spacing: -0.01em; }
+.hero h1 b { color: var(--o); }
+.hero p.lead { margin: 18px 0 0; font-size: clamp(16px, 2.2vw, 20px); font-weight: 700; }
+.hero img { width: 100%; max-width: 380px; display: block; margin: 0 auto; border-radius: 28px; box-shadow: 0 18px 40px rgba(40, 26, 10, 0.18); }
+.cta { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 0 28px; min-height: 60px; border-radius: 30px; background: var(--o); color: #fff; font-weight: 900; font-size: 19px; text-decoration: none; box-shadow: 0 5px 0 #c2410a; }
+.cta:active { transform: translateY(3px); box-shadow: 0 2px 0 #c2410a; }
+.free { margin: 12px 0 0; font-size: 14px; color: var(--mute); font-weight: 700; }
+h2 { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.3; font-weight: 900; margin: 56px 0 18px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cell { background: var(--card); border-radius: 18px; padding: 20px 20px 22px; }
+.cell h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.4; font-weight: 900; }
+.cell h3::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--o); margin-right: 9px; }
+.cell p { margin: 0; font-size: 15px; color: #3a3832; font-weight: 600; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
+.shots img { width: 100%; border-radius: 22px; display: block; box-shadow: 0 10px 26px rgba(40, 26, 10, 0.12); }
+.wide img { width: 100%; border-radius: 18px; display: block; box-shadow: 0 10px 26px rgba(40, 26, 10, 0.12); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 18px; overflow: hidden; font-size: 15.5px; font-weight: 700; }
+th, td { text-align: left; padding: 13px 16px; border-top: 1px solid #ece8df; vertical-align: top; }
+tr:first-child th, tr:first-child td { border-top: 0; }
+th { width: 34%; color: var(--mute); font-weight: 800; }
+td b { color: var(--o); }
+.faq p { background: var(--card); border-radius: 16px; padding: 16px 18px; margin: 0 0 10px; font-size: 15.5px; font-weight: 600; }
+.faq b { display: block; font-weight: 900; margin-bottom: 2px; }
+footer { margin: 64px 0 40px; font-size: 13.5px; color: var(--mute); font-weight: 600; }
+footer a { margin-right: 14px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } .shots { grid-template-columns: 1fr 1fr; } th { width: 40%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="img/icon-180.png" alt=""><span>まわるルーレット</span><span class="sp"></span><a class="lang" href="#en">English</a></header>
+
+  <section class="hero">
+    <div>
+      <h1>広告が出ない、<br><b>3D のルーレット</b>。</h1>
+      <p class="lead">釘とペラが「カチカチ」鳴って、<br>最後の 1 本を越えるか、押し戻されるか。<br>止まる瞬間まで、みんなで見られます。</p>
+      <a class="cta" href="play/">ブラウザで回す</a>
+      <p class="free">そのまま使えます。<a href="https://apps.apple.com/jp/app/id6846949896">iPhone・iPad のアプリ(App Store)</a>もあります。</p>
+    </div>
+    <img src="img/ja-1.png" alt="まわるルーレットの画面。橙の輪の盤と、当たった項目" width="645" height="1398">
+  </section>
+
+  <h2>よくある困りごとを、先につぶしました。</h2>
+  <div class="grid">
+    <div class="cell"><h3>広告が出ません</h3><p>人前で、関係のない広告が映りません。無料のままでも出ません。</p></div>
+    <div class="cell"><h3>抽選は公平です</h3><p>どれに止まるかは、回す前に暗号用の乱数で決めます。回数の記録で確かめられます。</p></div>
+    <div class="cell"><h3>消えません</h3><p>作ったルーレットと記録は、回すたびに保存。うっかり閉じても、続きから。</p></div>
+    <div class="cell"><h3>順番決めに強い</h3><p>「当たったら外す」で、同じ項目は 2 回出ません。席替え・発表の順番に。</p></div>
+    <div class="cell"><h3>大人数でも</h3><p>名前はまとめて貼り付け。数字もまとめて入ります。長い名前は縦書きで収まります。</p></div>
+    <div class="cell"><h3>送れます</h3><p>QR コードかリンクで、同じルーレットを相手に。アプリが無くても回せます。</p></div>
+  </div>
+
+  <h2>横にすれば、テレビ向き。</h2>
+  <div class="wide"><img src="img/ja-wide.png" alt="横向きの画面。左に盤、右に当たった項目" width="1398" height="645"></div>
+
+  <h2>止まった項目は、画面いっぱいに。</h2>
+  <div class="shots">
+    <img src="img/ja-3.png" alt="当たった項目が、画面いっぱいに出た所" width="645" height="1398">
+    <img src="img/ja-4.png" alt="当たったら外す。景品の抽選の画面" width="645" height="1398">
+    <img src="img/ja-5.png" alt="記録。当たった回数の棒" width="645" height="1398">
+  </div>
+
+  <h2>料金</h2>
+  <table>
+    <tr><th>ブラウザ・アプリ(無料)</th><td>広告なし。項目 20 個・ルーレット 3 つまで。当たったら外す・当たりやすさ・記録・QR コードで送る。</td></tr>
+    <tr><th>アプリのフル版</th><td>1 回の支払い(月額ではありません)。項目 100 個・ルーレット 50 個・読み上げ・自動で続けて回す・結果の一覧を送る。</td></tr>
+  </table>
+
+  <h2>よくある質問</h2>
+  <div class="faq">
+    <p><b>同じ項目ばかり当たる気がします。</b>回数が少ない間は、かたよって見えます。メニューの「記録」で、当たった回数と、当たりやすさのとおりの割合を比べられます。</p>
+    <p><b>お金を賭ける遊びですか。</b>いいえ。順番や当番を決める道具です。カジノのルーレットとは別の物です。</p>
+    <p><b>入れた名前は、どこかへ送られますか。</b>送られません。お使いの端末の中だけに保存します。くわしくは <a href="privacy.html">プライバシーポリシー</a> へ。</p>
+  </div>
+
+  <section id="en" lang="en">
+    <h2>Tumble Wheel (English)</h2>
+    <div class="faq">
+      <p><b>A 3D prize wheel with no ads.</b>Pegs click past the flapper, the wheel slows down, and the last peg either makes it or gets pushed back. Good for turn order, seating, prize draws and everyday decisions.</p>
+      <p><b>Spin it right here.</b><a href="play/?lang=en">Open the web version</a>, or get the <a href="https://apps.apple.com/app/id6846949896">iPhone and iPad app</a>. Free covers 20 items and 3 wheels; the app's one-time full version adds 100 items, 50 wheels, voice, auto-spin and sending results.</p>
+      <p><b>Fair and private.</b>The result is decided before the spin with a cryptographic random generator. Nothing you type leaves your device. See the <a href="privacy.html#en">Privacy Policy</a>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <a href="play/">ブラウザで回す</a><a href="privacy.html">プライバシーポリシー</a><a href="support.html">サポート</a><a href="../mawaru-bingo/">まわるビンゴ</a><a href="../">tekitooosan</a>
+    <p>QR コードは株式会社デンソーウェーブの登録商標です。</p>
+  </footer>
+</div>
+</body>
+</html>
