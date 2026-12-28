@@ -34,7 +34,8 @@ h1 { margin: 0 0 2px; font-size: 13px; font-weight: 800; color: var(--mute); let
 #tools button.ask { background: var(--ink); color: #fff; }
 p.note { margin: 14px 4px 0; font-size: 13px; line-height: 1.6; color: var(--mute); font-weight: 600; }
 #store { display: block; margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 15px; line-height: 1.45; }
-#store small { display: block; color: var(--mute); font-weight: 600; font-size: 12.5px; margin-top: 2px; }
+#store small { display: block; color: var(--mute); font-weight: 600; font-size: 13px; line-height: 1.5; margin-top: 2px; }
+#store .go { display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 22px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 800; line-height: 1.2; }
 #store b { color: var(--o); }
 .hide { display: none !important; }
 </style>
@@ -54,8 +55,8 @@ p.note { margin: 14px 4px 0; font-size: 13px; line-height: 1.6; color: var(--mut
   var Q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
   var lang = (Q.get("l") || navigator.language || "en").slice(0, 2) === "ja" ? "ja" : "en", inApp = Q.get("app") === "1";
   var W = {
-    ja: { head: "ビンゴカード", none: "番号が出たら、押してください。", reach: "リーチ", bingo: "ビンゴ!", lines: "{0} 列", fresh: "新しいカードにする", ask: "もう一度押すと、替わります", note: "1 人ずつ、ちがうカードです。<br>押した印は、このスマホにだけ残ります。", bad: "この範囲では、カードを作れません。", store: "この会の抽選機は <b>まわるビンゴ</b>", storeSub: "iPhone・iPad のビンゴ抽選機。広告なし。App Store で見る" },
-    en: { head: "BINGO CARD", none: "Tap a number when it is called.", reach: "One away", bingo: "BINGO!", lines: "{0} lines", fresh: "New Card", ask: "Tap again to replace it", note: "Everyone gets a different card.<br>Your marks stay on this phone only.", bad: "Cards can't be made for this range.", store: "Drawn with <b>Tumble Bingo</b>", storeSub: "A bingo caller for iPhone and iPad. No ads. See it on the App Store" }
+    ja: { head: "ビンゴカード", none: "番号が出たら、押してください。", reach: "リーチ", bingo: "ビンゴ!", lines: "{0} 列", fresh: "新しいカードにする", ask: "もう一度押すと、替わります", note: "1 人ずつ、ちがうカードです。<br>押した印は、このスマホにだけ残ります。", bad: "この範囲では、カードを作れません。", store: "この会の抽選機は <b>まわるビンゴ</b>", storeSub: "無料・広告なしの、ビンゴの抽選機です", storeNext: "次に幹事をする時に、どうぞ", storeGo: "App Store で見る" },
+    en: { head: "BINGO CARD", none: "Tap a number when it is called.", reach: "One away", bingo: "BINGO!", lines: "{0} lines", fresh: "New Card", ask: "Tap again to replace it", note: "Everyone gets a different card.<br>Your marks stay on this phone only.", bad: "Cards can't be made for this range.", store: "Drawn with <b>Tumble Bingo</b>", storeSub: "A free bingo caller with no ads", storeNext: "Hosting the next one? Give it a try", storeGo: "See it on the App Store" }
   }[lang];
   document.documentElement.lang = lang;
   function int(v, d) { v = parseInt(v, 10); return isFinite(v) ? v : d; }
@@ -127,7 +128,7 @@ p.note { margin: 14px 4px 0; font-size: 13px; line-height: 1.6; color: var(--mut
     clearTimeout(armed); armed = 0; fresh.textContent = W.fresh; fresh.className = "";
     data = make(); write(data); build();
   });
-  if (!inApp) { var s = $("store"); s.innerHTML = W.store + "<small>" + W.storeSub + "</small>"; s.classList.remove("hide"); }
+  if (!inApp) { var s = $("store"); s.innerHTML = W.store + "<small>" + W.storeSub + "</small><small>" + W.storeNext + "</small><span class=\"go\">" + W.storeGo + "</span>"; s.classList.remove("hide"); }
   window.CARD = { data: function () { return data; }, lines: lines, size: size };
 })();
 </script>
