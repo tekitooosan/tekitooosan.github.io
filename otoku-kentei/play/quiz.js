@@ -281,7 +281,20 @@
     }
     kids.push(btns);
     OT.fill(res, kids); res.scrollTop = 0;
+    fitCert(res);
     OT.save();
+  }
+  /** 検定証を、縦横の比のまま、結果の面に入る大きさにする。
+      1.0.0 (611) は、縦 932 より小さい iPhone の全部で、検定証の高さだけが縮んで、絵がつぶれて出ていた(結果の面は縦に並べる箱 = 入り切らない分を、縮められる子が引き受ける)。
+      幅 176 より小さくはしない(読めない)= その時は、面を送ってもらう */
+  function fitCert(res) {
+    const c = res.querySelector(".cert"); if (!c) return;
+    c.style.width = "";
+    /* 入り切らない分 = 最後の子(ボタンの段)の下の端 + 面の下の余白 − 面の下の端。scrollHeight は使わない(WebKit は、はみ出しが下の余白の中に収まっている間、送れる長さに数えない = 余白が食われたままになる) */
+    const box = res.getBoundingClientRect(), last = res.lastElementChild.getBoundingClientRect(), h0 = c.getBoundingClientRect().height;
+    if (!(box.height > 0) || !(h0 > 0)) return;          /* 面が、まだ並べられていない(大きさ 0)= 触らない */
+    const over = Math.ceil(last.bottom + (parseFloat(getComputedStyle(res).paddingBottom) || 0) - box.bottom);
+    if (over > 0) c.style.width = Math.max(176, Math.floor((h0 - over) * 0.8)) + "px";
   }
   function dailyBody(kids, btns, dd, newZ) {
     kids.push(h("div", { class: "rk", text: t("resDaily").toUpperCase() + "  " + dd.day.replace(/-/g, ".") }));

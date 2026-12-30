@@ -309,7 +309,7 @@ body.padOn #app { padding-bottom: var(--pad); }
 #result .rl small { font-family: var(--fj); font-weight: 700; font-size: 15px; margin-left: 4px; }
 #result .rl span { display: inline-flex; align-items: baseline; }
 #result .rn { font-size: 14px; color: #d8d4cc; margin: 8px 0 0; }
-#result .cert { margin: 16px 0 4px; border-radius: 6px; overflow: hidden; background: #f6f2e8; align-self: center; width: min(100%, 320px); aspect-ratio: 1200 / 1500; }
+#result .cert { margin: 16px 0 4px; border-radius: 6px; overflow: hidden; background: #f6f2e8; align-self: center; width: min(100%, 320px); aspect-ratio: 1200 / 1500; flex: none; }          /* flex: none = 入り切らない時に、高さだけ縮めない(絵がつぶれる)。入る大きさは quiz.js の fitCert が決める */
 #result .cert canvas { width: 100%; height: 100%; display: block; }
 #result .miss { margin: 16px 0 0; }
 #result .miss h3 { margin: 0 0 8px; font-family: var(--fj); font-weight: 700; font-size: 13px; color: #c9c5bd; font-weight: normal; }
