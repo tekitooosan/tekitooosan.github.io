@@ -316,7 +316,39 @@
     g.fillStyle = box; g.fillRect(0, 0, Wd, 46); g.fillRect(0, Hd - 46, Wd, 46); g.fillRect(0, 0, 46, Hd); g.fillRect(Wd - 46, 0, 46, Hd);
     g.strokeStyle = ink; g.lineWidth = 5; g.strokeRect(78, 78, Wd - 156, Hd - 156);
     g.textBaseline = "alphabetic"; g.fillStyle = ink;
-    const center = (text, y, font, color, sp) => { g.font = font; g.fillStyle = color || ink; if (sp) { try { g.letterSpacing = sp; } catch (e) { /* 古い WebKit は、字の間を広げられない */ } } const w = g.measureText(text).width; g.fillText(text, (Wd - w) / 2 + (sp ? parseFloat(sp) / 2 : 0), y); try { g.letterSpacing = "0px"; } catch (e) { /* 同上 */ } return w; };
+    /* 1 行をまん中に置く = 字の「見えている所」(インク)の左右の端で合わせる(字の箱の幅で合わせると、最後の「。」や、広げた字の間の分だけ左へ寄って見える)。
+       sp = 字の間。max = 入れる幅(越える行は、字と字の間を一緒に縮める) */
+    const spaced = "letterSpacing" in g;          /* 古い WebKit は、字の間を広げられない */
+    /* インクの左右の端(書き始めの点から)。別の画布に 1 回描いて、点で測る(measureText の actualBoundingBox は、WebKit では字の箱の幅を返す = 使えない) */
+    let probe = null;
+    const inkOf = (text, font, sp) => {
+      try {
+        if (!probe) { const c = document.createElement("canvas"); c.width = Wd; c.height = 220; probe = c.getContext("2d", { willReadFrequently: true }); }
+        const p = probe, X0 = 60;
+        p.clearRect(0, 0, Wd, 220); p.font = font; p.textBaseline = "alphabetic"; p.fillStyle = "#000";
+        if (sp && spaced) p.letterSpacing = sp;
+        p.fillText(text, X0, 160);
+        if (spaced) p.letterSpacing = "0px";
+        const d = p.getImageData(0, 0, Wd, 220).data; let lo = -1, hi = -1;
+        for (let x = 0; x < Wd; x++) { for (let y = 0; y < 220; y++) { if (d[(y * Wd + x) * 4 + 3] > 96) { if (lo < 0) lo = x; hi = x; break; } } }
+        return lo < 0 || hi >= Wd - 1 ? null : [lo - X0, hi + 1 - X0];
+      } catch (e) { return null; }
+    };
+    const center = (text, y, font, color, sp, max) => {
+      const set = (f, s) => { g.font = f; if (s && spaced) g.letterSpacing = s; };
+      set(font, sp); g.fillStyle = color || ink;
+      let m = g.measureText(text);
+      if (max && m.width > max) {
+        const k = max / m.width;
+        font = font.replace(/([\d.]+)px/, (s0, v) => (Math.floor(v * k * 10) / 10) + "px");
+        if (sp) sp = (Math.floor(parseFloat(sp) * k * 10) / 10) + "px";
+        set(font, sp); m = g.measureText(text);
+      }
+      const k = inkOf(text, font, sp);
+      g.fillText(text, k ? Wd / 2 - (k[0] + k[1]) / 2 : (Wd - m.width) / 2 + (sp && spaced ? parseFloat(sp) / 2 : 0), y);
+      if (spaced) g.letterSpacing = "0px";
+      return m.width;
+    };
     center(JA ? "CERTIFICATE" : "DEAL SENSE", 190, '44px "OTD"', ink, "14px");
     center(t("certTitle"), 330, (JA ? '120px "OTC"' : '104px "OTC", "OTD"'), ink, JA ? "30px" : "4px");
     g.fillStyle = ink; g.fillRect(Wd / 2 - 150, 372, 300, 6);
@@ -325,20 +357,24 @@
     g.font = '520px "OTN"'; const num = String(level), nw = g.measureText(num).width;
     g.font = (JA ? '150px "OTJ"' : '120px "OTD"'); const kyu = JA ? "級" : "LEVEL", kw = g.measureText(kyu).width;
     if (JA) { const x0 = (Wd - nw - kw - 24) / 2; g.font = '520px "OTN"'; g.fillStyle = ink; g.fillText(num, x0, 930); g.font = '150px "OTJ"'; g.fillText(kyu, x0 + nw + 24, 925); }
-    else { center(kyu, 540, '96px "OTD"', ink, "16px"); g.font = '480px "OTN"'; g.fillStyle = ink; const nw2 = g.measureText(num).width; g.fillText(num, (Wd - nw2) / 2, 960); }
+    else { center(kyu, 540, '96px "OTD"', ink, "16px"); g.font = '480px "OTN"'; g.fillStyle = ink; const nw2 = g.measureText(num).width; g.fillText(num, (Wd - nw2) / 2 - (num.length > 1 ? 14 : 0), 960); }          /* 2 桁(Level 10)は、右の判子に触れないように、少し左へ */
     /* 合格の判子 */
-    g.save(); g.translate(Wd - 290, JA ? 640 : 720); g.rotate(-0.21);
+    g.save(); g.translate(Wd - (JA ? 290 : 272), JA ? 640 : 720); g.rotate(-0.21);
     g.strokeStyle = box; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 138, 0, Math.PI * 2); g.stroke();
     g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 112, 0, Math.PI * 2); g.stroke();
     g.fillStyle = box; g.font = JA ? '104px "OTC"' : '58px "OTD"'; const pt = t("resPass").toUpperCase(), pw = g.measureText(pt).width; g.fillText(pt, -pw / 2, JA ? 38 : 20);
     g.restore();
-    center(t("certBody"), 1100, (JA ? '46px "OTC"' : '44px "OTC", "OTB"'), ink, JA ? "3px" : "0px");
-    center(t("certLine", total, n, sec.toFixed(1)), 1185, '700 40px "OTD", "OTB"', ink, "2px");
-    center(String(day).replace(/-/g, "."), 1262, '48px "OTD"', ink, "8px");
-    /* 下: バーコードの飾りと、アプリの名前 */
-    let x = Wd / 2 - 190; const ws = [6, 3, 9, 3, 3, 6, 12, 3, 6, 3, 9, 6, 3, 3, 12, 6, 3, 9, 3, 6, 3, 12, 3, 6, 9, 3];
-    g.fillStyle = ink; ws.forEach((w, i) => { if (i % 2 === 0) g.fillRect(x, 1300, w, 62); x += w + 4; });
-    center(JA ? "OTOKU KENTEI" : "DEAL SENSE", 1404, '30px "OTD"', ink, "10px");
+    /* 下の段 = 一言・成績・日付・バーコードの飾り・アプリの名前。どの行も、細い枠の線から 40 以上あける・まん中に置く(tools/check.py cert が、日英 × 10 級〜1 級で数える) */
+    center(t("certBody"), 1052, (JA ? '46px "OTC"' : '44px "OTC", "OTB"'), ink, JA ? "3px" : "0px", 900);
+    center(t("certLine", total, n, sec.toFixed(1)), 1137, '700 40px "OTD", "OTB"', ink, "2px", 900);
+    center(String(day).replace(/-/g, "."), 1214, '48px "OTD"', ink, "8px");
+    /* バーコードの飾り: 棒(偶数番目)と間を先に並べて、端から端までの幅を出してから、まん中に置く
+       (1.0.0 (611) は、幅を 380 と決めて左の端を出していた = 本当の幅は 243 = 69 左へずれていた。本人が実機の絵で見つけた) */
+    const ws = [6, 3, 9, 3, 3, 6, 12, 3, 6, 3, 9, 6, 3, 3, 12, 6, 3, 9, 3, 6, 3, 12, 3, 6, 9, 3], bars = [];
+    let bx = 0; ws.forEach((w, i) => { if (i % 2 === 0) bars.push([bx, w]); bx += w + 4; });
+    const last = bars[bars.length - 1], b0 = Math.round((Wd - (last[0] + last[1])) / 2);
+    g.fillStyle = ink; bars.forEach(([dx, w]) => g.fillRect(b0 + dx, 1252, w, 62));
+    center(JA ? "OTOKU KENTEI" : "DEAL SENSE", 1356, '30px "OTD"', ink, "10px");
   };
   Qz.shareCert = function (cv, level) {
     if (!OT.once("share")) return;
