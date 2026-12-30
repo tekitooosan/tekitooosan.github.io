@@ -1,6 +1,6 @@
 /* お得検定(app18)= 画面の土台。記録・言葉・殻との口・音と振動・連打よけ・下から出る面・数字のキー・「くらべる」の画面。
    画面は 3 枚に分けてある: app.js(ここ)/ quiz.js(検定)/ ui.js(図鑑・設定・フル版)。
-   殻との口 = 読み込みの頭に window.OT_BOOT = { state, ver, lang }
+   殻との口 = 読み込みの頭に window.OT_BOOT = { state, ver, lang, st, sb, sl, sr(画面の端の幅。分かっている時だけ) }
      ページ → 殻(webkit.messageHandlers.ot):
        { k: "h", n, i }(振動)・{ k: "s", n, v }(音)・{ k: "loud", on }(マナーモードでも鳴らすか)・{ k: "save", s }・{ k: "store" }・{ k: "buy" }・{ k: "restore" }
        { k: "open", u }(規約のページ)・{ k: "share", t }(字を共有の面へ)・{ k: "shareImg", png, t }(絵を共有の面へ)・{ k: "review" }(評価のお願い)
@@ -156,6 +156,8 @@
     const st = document.documentElement.style;
     st.setProperty("--st", (top || 0) + "px"); st.setProperty("--sb", (bottom || 0) + "px"); st.setProperty("--sl", (left || 0) + "px"); st.setProperty("--sr", (right || 0) + "px");
   };
+  /* 殻が、読み込みの頭で画面の端の幅を渡して来た時は、最初の 1 コマから使う(後から OT.insets でも届く) */
+  if (typeof BOOT.st === "number") OT.insets(BOOT.st, BOOT.sb, BOOT.sl, BOOT.sr);
   OT.front = true;
   OT.active = function (on) {
     OT.front = !!on;

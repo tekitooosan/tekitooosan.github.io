@@ -29,7 +29,7 @@
 @font-face { font-family: "OTB"; font-weight: 700; src: url("BIZUDPGothic-Bold.ttf"); font-display: block; }
 @font-face { font-family: "OTC"; font-weight: 100 900; src: url("ZenOldMincho-Black.ttf"); font-display: block; }
 :root {
-  --box: #f4580b; --box2: #d94c06; --ink: #111111; --paper: #ffffff; --mute: #66625c; --soft: #f1eee8; --dim: #cfcac1; --line2: #dedad2;
+  --box: #f4580b; --box2: #c64404; --ink: #111111; --paper: #ffffff; --mute: #66625c; --soft: #f1eee8; --dim: #cfcac1; --dim2: #99938a; --line2: #dedad2;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: 0px; --sr: 0px;
   --fn: "OTN", "OTJ", sans-serif; --fd: "OTD", "OTM", "OTB", sans-serif; --fs: "OTS", "OTM", "OTB", sans-serif; --fj: "OTS", "OTJ", "OTB", sans-serif; --fh: "OTD", "OTJ", "OTB", sans-serif; --fb: "OTB", sans-serif;
   --tab: 58px; --pad: 0px;
@@ -83,7 +83,7 @@ body.padOn #app { padding-bottom: var(--pad); }
 .fld .cap { display: block; font-family: var(--fs); font-weight: 700; letter-spacing: 0.02em; font-size: 12px; color: var(--mute); line-height: 1.2; white-space: nowrap; }
 .fld .val { display: flex; align-items: baseline; gap: 3px; font-family: var(--fn); font-weight: 700; font-size: 31px; line-height: 1.12; white-space: nowrap; margin-top: 2px; min-height: 35px; }
 .fld .val small { font-family: var(--fd); font-weight: 700; font-size: 16px; }
-.fld .val.zero { color: var(--dim); }
+.fld .val.zero { color: var(--dim2); }      /* まだ入れていない数字(白の上で、明るさの比 3) */
 .fld.on { background: var(--soft); box-shadow: inset 0 -4px 0 var(--box); }
 .fld .val.s1 { font-size: 26px; } .fld .val.s2 { font-size: 22px; } .fld .val.s3 { font-size: 18px; }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 9px 10px 10px; border-top: 2px solid var(--line2); }
@@ -140,7 +140,7 @@ body.padOn #app { padding-bottom: var(--pad); }
 #padCtx .pf small { font-family: var(--fd); font-weight: 700; font-size: 15px; }
 #padCtx .pf.on { background: var(--paper); color: var(--ink); box-shadow: inset 0 -4px 0 var(--box); }
 #padCtx .pf.zero { color: #77736c; }
-#padCtx .pf.on.zero { color: var(--dim); }
+#padCtx .pf.on.zero { color: #8a857c; }      /* 打つと置き換わる、いまの値(白の上で、明るさの比 3.7) */
 #padCtx .tx { color: #d8d4cc; white-space: nowrap; }
 #padKeys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .key { height: 52px; border-radius: 10px; background: #2a2927; color: var(--paper); font-family: var(--fn); font-weight: 700; font-size: 29px; line-height: 1; display: grid; place-items: center; }
@@ -190,6 +190,9 @@ body.padOn #app { padding-bottom: var(--pad); }
 .note { font-size: 13px; color: var(--mute); line-height: 1.6; margin: 0 2px 14px; }
 .lead { font-size: 14.5px; line-height: 1.65; margin: 0 2px 12px; }
 .pre { white-space: pre-line; }
+/* 短い説明は、行の長さをそろえて折る(最後の行に 1〜2 字だけ残さない)。iOS 17.5 から効く */
+.zd p, .zd .looks b, .rowb .tt small, #ans .hint, .lead, .note, .fl small, .fl div b, .fullNote, .shopMsg, .hero p, .daily .dt small, #fb p, .opt small, .opt b, .lv .lt b, .zt .zm, .fullHero b, .fullHero small, #sheetHead h2, #toast { text-wrap: balance; }
+.nw { white-space: nowrap; }
 .fine { font-size: 11.5px; line-height: 1.7; }
 
 /* ---- 検定: 級の一覧 ---- */
@@ -331,9 +334,9 @@ body.padOn #app { padding-bottom: var(--pad); }
 .zgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
 .zt { aspect-ratio: 1 / 1.06; border: 2px solid var(--ink); border-radius: 7px; background: var(--paper); display: flex; flex-direction: column; text-align: left; overflow: hidden; min-width: 0; }
 .zt .zn { height: 24px; display: flex; align-items: center; padding: 0 7px; background: var(--ink); color: var(--paper); font-family: var(--fd); font-weight: 700; font-size: 14px; letter-spacing: 0.06em; flex: none; }
-.zt .zm { flex: 1; display: flex; align-items: center; padding: 4px 7px 5px; font-family: var(--fj); font-weight: 700; font-size: 13.5px; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }
+.zt .zm { flex: 1; display: flex; align-items: center; padding: 4px 7px 5px; font-family: var(--fj); font-weight: 700; font-size: 13.5px; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }      /* 折るのは、言葉の切れ目(日本語の名前は、words.js の印の所)だけ */
 .zt.no { border: 2px dashed var(--dim); color: var(--dim); }
-.zt.no .zn { background: transparent; color: var(--dim); }
+.zt.no .zn { background: transparent; color: #7a746b; }      /* まだの札の番号も、読める濃さに */
 .zt.no .zm { font-family: var(--fn); font-weight: 700; font-size: 42px; justify-content: center; color: var(--dim); }
 .zt.new .zn { background: var(--box); color: var(--ink); }
 .zd .looks { border: 2px solid var(--ink); border-radius: 7px; overflow: hidden; margin: 2px 0 14px; }

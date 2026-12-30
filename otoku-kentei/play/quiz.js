@@ -29,12 +29,16 @@
     const nx = Qz.nextIndex();
     C.LEVELS.forEach((L, li) => {
       const pass = S.quiz.pass[L.id], isNext = li === nx, far = !pass && !isNext, lock = lockedByShop(li);
-      const names = L.types.filter(n => C.typesFor(LANG).indexOf(n) >= 0).map(zName), title = L.tie ? t("lv1") : names.join(JA ? "・" : ", ");
+      const names = L.types.filter(n => C.typesFor(LANG).indexOf(n) >= 0).map(zName);
+      /* 題 = 仕掛けの名前を並べた物。折るのは、名前の切れ目だけ(名前の途中で折らない) */
+      const title = h("b");
+      if (L.tie) title.textContent = t("lv1");
+      else names.forEach((nm, k) => { if (k) title.appendChild(document.createTextNode(JA ? "・" : ", ")); title.appendChild(h("span", { class: "nw", text: nm })); });
       const st = h("span", { class: lock ? "lock" : pass ? "ok" : isNext ? "go" : "re" });
       if (lock) { st.appendChild(OT.ico("lock")); st.appendChild(document.createTextNode(t("locked"))); } else st.textContent = pass ? t("passed") : isNext ? t("play") : "";
       const row = OT.btn("lv" + (pass ? " pass" : "") + (far ? " far" : ""), [
         h("div", { class: "ln" }, h("b", { text: String(L.id) }), h("small", { text: JA ? "級" : "LV" })),
-        h("div", { class: "lt" }, h("b", { text: title }), h("small", { text: pass ? t("resScore", C.RUN, pass.n) + (pass.sec ? " · " + t("resTime", pass.sec.toFixed(1)) : "") : t("lvSub", L.sec) })),
+        h("div", { class: "lt" }, title, h("small", { text: pass ? t("resScore", C.RUN, pass.n) + (pass.sec ? " · " + t("resTime", pass.sec.toFixed(1)) : "") : t("lvSub", L.sec) })),
         h("div", { class: "ls" }, st),
       ], () => { if (far) { OT.toast(t("lvFar", C.LEVELS[nx].id)); return; } if (lock) { if (OT.ui) OT.ui.full("level"); return; } Qz.start("level", li); });
       row.setAttribute("data-lv", String(L.id));
