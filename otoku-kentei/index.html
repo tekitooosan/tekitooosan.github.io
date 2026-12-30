@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>割引計算・どっちがお得?を見抜く「お得検定」| 単価比較・ポイント還元の実質計算(iPhone)</title>
+<meta name="description" content="「30%オフ さらに 20%オフ」は 44%オフ。「ポイント 10% 還元」は実質 9.1% 引き。売り場の数字を実質の値段に直す割引計算と、どっちがお得かを見抜く検定のアプリ。広告なし。ブラウザでも試せます。">
+<meta property="og:title" content="どっちがお得?を見抜く「お得検定」| 割引計算・単価比較">
+<meta property="og:description" content="売り場の数字を実質の値段に直す電卓と、見抜く力をためす検定。広告なし。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tekitooosan.github.io/otoku-kentei/">
+<meta property="og:image" content="https://tekitooosan.github.io/otoku-kentei/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6846950066">
+<link rel="canonical" href="https://tekitooosan.github.io/otoku-kentei/">
+<link rel="icon" href="img/icon-180.png">
+<style>
+:root { --o: #f4580b; --ink: #111111; --paper: #ffffff; --mute: #66625c; --soft: #f1eee8; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Segoe UI", Roboto, sans-serif; line-height: 1.7; }
+a { color: inherit; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header.top { padding: 18px 0; display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 20px; }
+header.top img { width: 44px; height: 44px; border-radius: 10px; }
+header.top .sp { flex: 1; }
+header.top a.lang { font-size: 14px; color: var(--mute); font-weight: 700; }
+.band { background: var(--o); }
+.hero { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 28px; align-items: center; padding: 34px 0 44px; }
+.hero h1 { margin: 0; font-size: clamp(33px, 5vw, 54px); line-height: 1.2; font-weight: 900; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+.hero p.lead { margin: 18px 0 0; font-size: clamp(16px, 2.2vw, 20px); font-weight: 700; }
+.hero img { width: 100%; max-width: 300px; display: block; margin: 0 auto; border-radius: 30px; border: 6px solid var(--ink); }
+.cta { display: inline-flex; align-items: center; gap: 10px; margin: 24px 10px 0 0; padding: 0 26px; min-height: 58px; border-radius: 29px; background: var(--ink); color: #fff; font-weight: 900; font-size: 17px; text-decoration: none; }
+.cta.w { background: #fff; color: var(--ink); }
+.cta:active { transform: scale(0.97); }
+.free { margin: 12px 0 0; font-size: 14px; font-weight: 700; }
+h2 { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.3; font-weight: 900; margin: 56px 0 8px; }
+p.sub { margin: 0 0 18px; color: var(--mute); font-weight: 700; font-size: 15px; }
+table { width: 100%; border-collapse: collapse; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; font-size: 16px; font-weight: 700; }
+th, td { text-align: left; padding: 12px 16px; border-top: 2px solid #dedad2; vertical-align: top; }
+tr:first-child th, tr:first-child td { border-top: 0; }
+thead th { background: var(--ink); color: #fff; font-size: 13.5px; }
+td.r { white-space: nowrap; font-weight: 900; color: #d94c06; text-align: right; width: 7.5em; }
+tr.why td { background: var(--soft); font-weight: 600; font-size: 13.5px; color: var(--mute); padding: 9px 16px; }
+table.fee th { width: 8.5em; white-space: nowrap; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cell { border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.cell h3 { margin: 0; padding: 8px 14px; font-size: 16px; font-weight: 900; background: var(--ink); color: #fff; }
+.cell p { margin: 0; padding: 14px 14px 16px; font-size: 15px; font-weight: 600; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; }
+.shots img { width: 100%; border-radius: 18px; display: block; }
+.faq p { border: 2px solid #dedad2; border-radius: 8px; padding: 14px 16px; margin: 0 0 10px; font-size: 15.5px; font-weight: 600; }
+.faq b { display: block; font-weight: 900; margin-bottom: 2px; }
+footer { margin: 64px 0 40px; font-size: 13.5px; color: var(--mute); font-weight: 600; }
+footer a { margin-right: 14px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } .shots { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="img/icon-180.png" alt=""><span>お得検定</span><span class="sp"></span><a class="lang" href="#en">English</a></header>
+</div>
+<div class="band"><div class="wrap">
+  <section class="hero">
+    <div>
+      <h1>どっちがお得?を、<br>ひと目で見抜く。</h1>
+      <p class="lead">売り場の数字を「実質いくら」に直す電卓と、<br>見抜く力をためす検定です。</p>
+      <a class="cta" href="https://apps.apple.com/jp/app/id6846950066">App Store で見る</a><a class="cta w" href="play/">ブラウザで試す</a>
+      <p class="free">iPhone のアプリです。広告は出ません。ブラウザ版は、登録なしで使えます。</p>
+    </div>
+    <img src="img/screen-ja.jpg" alt="お得検定の画面。値札が 2 枚出て、お得な方を選ぶ" width="660" height="1430">
+  </section>
+</div></div>
+<div class="wrap">
+
+  <h2>売り場の言い方を、実質の値引きに直すと</h2>
+  <p class="sub">割引計算の早見表です。アプリの「くらべる」では、好きな数字で同じ計算ができます。</p>
+  <table>
+    <thead><tr><th>売り場の言い方</th><th style="text-align:right">実質</th></tr></thead>
+    <tr><td>ポイント 5% 還元</td><td class="r">4.8% 引き</td></tr>
+    <tr><td>ポイント 10% 還元(ポイント 10 倍)</td><td class="r">9.1% 引き</td></tr>
+    <tr><td>ポイント 20% 還元</td><td class="r">16.7% 引き</td></tr>
+    <tr class="why"><td colspan="2">ポイントで買う分には、ポイントが付きません。ポイント ÷(100 + ポイント)で、値引きに直せます。</td></tr>
+    <tr><td>20% 増量</td><td class="r">16.7% 引き</td></tr>
+    <tr><td>50% 増量</td><td class="r">33.3% 引き</td></tr>
+    <tr class="why"><td colspan="2">増量 ÷(100 + 増量)。同じ数字の値引きより、少し弱くなります。</td></tr>
+    <tr><td>2 個買うと 1 個おまけ</td><td class="r">33.3% 引き</td></tr>
+    <tr><td>3 個買うと 1 個おまけ</td><td class="r">25% 引き</td></tr>
+    <tr class="why"><td colspan="2">おまけ ÷ もらう全部。半額ではありません。</td></tr>
+    <tr><td>30%オフ さらに 20%オフ</td><td class="r">44%オフ</td></tr>
+    <tr><td>半額の、さらに半額</td><td class="r">75%オフ</td></tr>
+    <tr class="why"><td colspan="2">2 つ目は、安くなった値段に掛かります。0.7 × 0.8 = 0.56。</td></tr>
+    <tr><td>年払いで 2 か月分無料</td><td class="r">16.7% 引き</td></tr>
+    <tr><td>10 回分の値段で 11 回</td><td class="r">9.1% 引き</td></tr>
+    <tr class="why"><td colspan="2">2 ÷ 12、1 ÷ 11。途中でやめる分・使い切れない分は、値引きになりません。</td></tr>
+  </table>
+
+  <h2>できること</h2>
+  <div class="grid">
+    <div class="cell"><h3>くらべる(割引計算・単価比較)</h3><p>値段・内容量・個数を入れて、%オフ・円引き・ポイント還元・増量・おまけ・まとめ買い割・送料を足します。支払う額と、実質 何%オフかが、その場で出ます。2 つ並べると、お得な方に印が付きます。</p></div>
+    <div class="cell"><h3>検定(10 級〜1 級)</h3><p>値札が 2 枚出ます。お得な方を選ぶだけ。10 問中 8 問で合格です。答えのあとに、訳を 1 行で読めます。毎日 5 問の「きょうの 5 問」もあります。</p></div>
+    <div class="cell"><h3>売り場の仕掛け図鑑(24 種)</h3><p>検定で出会った仕掛けが、図鑑に入ります。「残りわずか」「松竹梅」「端数の値段」のような、数字ではない仕掛けも 9 つ。正体と、見抜くコツを 2 行ずつ。</p></div>
+  </div>
+
+  <h2>画面</h2>
+  <div class="shots">
+    <img src="img/ja-2.jpg" alt="ポイント還元を実質の値段に直して、単価でくらべる画面" width="660" height="1431" loading="lazy">
+    <img src="img/ja-3.jpg" alt="答えのあとに、訳が 1 行で出る画面" width="660" height="1431" loading="lazy">
+    <img src="img/ja-5.jpg" alt="合格すると出る検定証" width="660" height="1431" loading="lazy">
+    <img src="img/ja-6.jpg" alt="売り場の仕掛け図鑑" width="660" height="1431" loading="lazy">
+  </div>
+
+  <h2>料金</h2>
+  <table class="fee">
+    <tr><th>そのまま(無料)</th><td>広告なし。電卓(条件 2 つまで・2 つをくらべる)・検定 10 級〜7 級・きょうの 5 問・図鑑。</td></tr>
+    <tr><th>フル版</th><td>1 回の支払い(月額ではありません)。検定 6 級〜1 級と名人戦・条件を 6 つまで重ねる・4 つまで並べてくらべる。</td></tr>
+  </table>
+
+  <h2>よくある質問</h2>
+  <div class="faq">
+    <p><b>ポイント 10% 還元が、10% 引きより弱いのはなぜですか。</b>1,000 円払って 100 ポイントもらうと、1,100 円分の物が 1,000 円で手に入ります。1,000 ÷ 1,100 = 約 0.909。9.1% 引きと同じです(ポイントを使い切る前提です)。</p>
+    <p><b>頭が良くなりますか。</b>そうは言いません。売り場で出会う計算に、慣れる為の物です。</p>
+    <p><b>バーコードを読んで、値段を調べてくれますか。</b>しません。数字は自分で入れます。そのかわり、通信をしないので、売り場の電波が弱くても使えます。</p>
+    <p><b>入れた数字は、どこかへ送られますか。</b>送られません。くわしくは <a href="privacy.html">プライバシーポリシー</a> へ。</p>
+  </div>
+
+  <section id="en" lang="en">
+    <h2>Deal Sense (English)</h2>
+    <div class="faq">
+      <p><b>Which deal is better? See it at a glance.</b>A calculator that turns store offers into real prices, and a quiz that trains you to spot the better deal. <a href="https://apps.apple.com/app/id6846950066">Get it on the App Store</a> or <a href="play/?lang=en">try it in your browser</a>.</p>
+      <p><b>What store offers really mean.</b>“10% back in points” is 9.1% off. “20% more” is 16.7% off. “Buy 2, get 1 free” is 33.3% off. “30% off, then extra 20% off” is 44% off, not 50%.</p>
+      <p><b>A quiz with ten levels.</b>Two price tags appear and you pick the better deal. 8 of 10 passes a level, and every answer comes with one line that shows why. Tricks you meet are added to a field guide of 24 store tricks.</p>
+      <p><b>Free, with a one-time full version.</b>Free covers the calculator (2 deal terms, compare 2), Levels 10 to 7, Today's 5 and the guide, with no ads. The full version adds Levels 6 to 1, the Master run, up to 6 deal terms and 4 deals side by side.</p>
+      <p><b>Private.</b>No account, no ads, no network requests. Your numbers stay on your iPhone. See the <a href="privacy.html#en">Privacy Policy</a>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <a href="play/">ブラウザで試す</a><a href="privacy.html">プライバシーポリシー</a><a href="support.html">サポート</a><a href="../">tekitooosan</a>
+  </footer>
+</div>
+</body>
+</html>
