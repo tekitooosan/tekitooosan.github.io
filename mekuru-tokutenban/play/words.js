@@ -19,7 +19,7 @@
     hint_ok: "わかった",
     /* 終わりの帯 */
     end_game: "{0} が第 {1} ゲームを取りました", end_set: "{0} が第 {1} セットを取りました", end_match: "{0} の勝ち",
-    next_game: "次のゲームへ", next_set: "次のセットへ", to_result: "結果を見る",
+    next_game: "次のゲームへ", next_set: "次のセットへ", to_result: "結果を見る", next_s: "次へ", to_result_s: "結果",
     /* メニュー */
     m_title: "メニュー", m_new: "新しい試合", m_sport: "競技と形式", m_team: "チームと色", m_log: "記録", m_set: "設定", m_edit: "数字を直す", m_look: "数字の形",
     m_new_sub: "いまの試合を終えて、0 対 0 から",
@@ -87,7 +87,7 @@
     hint_tap: "Tap a number to add a point", hint_flip: "Flip it down to take one back", hint_sport: "Pick your sport in Menu",
     hint_ok: "Got it",
     end_game: "{0} wins game {1}", end_set: "{0} wins set {1}", end_match: "{0} wins",
-    next_game: "Next game", next_set: "Next set", to_result: "See the result",
+    next_game: "Next game", next_set: "Next set", to_result: "See the result", next_s: "Next", to_result_s: "Result",
     m_title: "Menu", m_new: "New match", m_sport: "Sport and format", m_team: "Teams and colors", m_log: "History", m_set: "Settings", m_edit: "Fix the numbers", m_look: "Number style",
     m_new_sub: "End this match and start from 0-0",
     new_q: "End this match?", new_keep: "The score so far is saved to History.", new_go: "End it and start new", new_stay: "Keep playing",

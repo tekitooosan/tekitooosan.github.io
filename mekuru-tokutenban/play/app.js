@@ -524,10 +524,14 @@
     const want = v.over >= 0 || v.win >= 0;
     if (want) {
       const w = v.win >= 0 ? v.win : v.over, sc = v.win >= 0 ? (r.set ? v.sets : v.games) : (r.unit === "game" ? v.pts : v.games);
-      const head = v.win >= 0 || v.fin ? t("end_match", FS.name(w)) : t(r.word === "set" ? "end_set" : "end_game", FS.name(w), v.no);
-      $("bnText").querySelector("b").textContent = head;
-      $("bnText").querySelector("i").textContent = sc[left] + " - " + sc[1 - left];
-      const go = $("bnGo"); go.textContent = v.win >= 0 || v.fin ? t("to_result") : t(r.word === "set" ? "next_set" : "next_game");
+      /* 幅の狭い帯(縦の iPhone)は、字を短くする: 1 行目 = 取った側の名前・2 行目 =「9 - 11  第 2 ゲーム」・ボタンは「次へ」。広い帯は、文で言う */
+      const narrow = root.innerWidth - INS.l - INS.r - 16 < 520, done = v.win >= 0 || v.fin, score = sc[left] + " - " + sc[1 - left];
+      const head = done ? t("end_match", FS.name(w)) : t(r.word === "set" ? "end_set" : "end_game", FS.name(w), v.no);
+      $("bnText").querySelector("b").textContent = narrow && !done ? FS.name(w) : head;
+      $("bnText").querySelector("i").textContent = narrow && !done ? score + "  " + t(r.word === "set" ? "no_set" : "no_game", v.no) : score;      /* 点を先に(幅が足りなくて切れる時に、点が残る) */
+      const go = $("bnGo"), label = done ? t("to_result") : t(r.word === "set" ? "next_set" : "next_game");
+      go.textContent = narrow ? t(done ? "to_result_s" : "next_s") : label;
+      go.setAttribute("aria-label", label); $("bnText").setAttribute("aria-label", head + " " + score);
       go.appendChild(ico("go"));
     }
     if (want !== FS.bannerOn) { FS.bannerOn = want; FS.redrawn(); $("banner").classList.toggle("on", want); }
