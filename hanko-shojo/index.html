@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はんこ賞状 | 賞状・表彰状・感謝状を作って、印刷する(iPhone・iPad)</title>
+<meta name="description" content="賞状・表彰状・感謝状を、作法どおりの字配りで作るアプリ。文例を選んで名前を入れたら、はんこを押して、印刷・PDF・画像に。名簿から全員ぶんをまとめて作れます。透かしも広告も入りません。">
+<meta property="og:title" content="はんこ賞状 | 賞状を作って、はんこを押して、印刷する">
+<meta property="og:description" content="縦書き・毛筆・はんこ。印刷も PDF も、授与式も。透かしも広告も入りません。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tekitooosan.github.io/hanko-shojo/">
+<meta property="og:image" content="https://tekitooosan.github.io/hanko-shojo/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6846950437">
+<link rel="canonical" href="https://tekitooosan.github.io/hanko-shojo/">
+<link rel="icon" href="img/icon-180.png">
+<style>
+:root { --o: #f4580b; --ink: #111111; --paper: #ffffff; --mute: #66625c; --soft: #f6f3ec; --board: #0e0e0d; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Segoe UI", Roboto, sans-serif; line-height: 1.7; }
+a { color: inherit; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header.top { padding: 18px 0; display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 20px; }
+header.top img { width: 44px; height: 44px; border-radius: 10px; }
+header.top .sp { flex: 1; }
+header.top a.lang { font-size: 14px; color: var(--mute); font-weight: 700; }
+.band { background: var(--board); color: #f6f3ec; }
+.hero { padding: 40px 0 46px; text-align: center; }
+.hero h1 { margin: 0; font-size: clamp(32px, 6vw, 58px); line-height: 1.25; font-weight: 900; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+.hero h1 b { color: var(--o); }
+.hero p.lead { margin: 16px 0 0; font-size: clamp(16px, 2.2vw, 20px); font-weight: 700; }
+.nb { display: inline-block; }
+.cta { display: inline-flex; align-items: center; gap: 10px; margin: 24px 6px 0; padding: 0 26px; min-height: 58px; border-radius: 29px; background: var(--o); color: #111; font-weight: 900; font-size: 17px; text-decoration: none; }
+.cta:active { transform: scale(0.97); }
+.free { margin: 12px 0 0; font-size: 14px; font-weight: 700; color: #cfcac0; }
+h2 { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.3; font-weight: 900; margin: 56px 0 8px; }
+p.sub { margin: 0 0 18px; color: var(--mute); font-weight: 700; font-size: 15px; }
+table { width: 100%; border-collapse: collapse; border: 2px solid var(--ink); font-size: 15.5px; font-weight: 700; }
+th, td { text-align: left; padding: 12px 14px; border-top: 2px solid #dedad2; vertical-align: top; }
+tr:first-child th, tr:first-child td { border-top: 0; }
+thead th { background: var(--ink); color: #fff; font-size: 13.5px; white-space: nowrap; }
+tbody th { white-space: nowrap; font-weight: 900; width: 7.5em; }
+.scroll { overflow-x: auto; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cell { border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.cell h3 { margin: 0; padding: 8px 14px; font-size: 16px; font-weight: 900; background: var(--ink); color: #fff; }
+.cell p { margin: 0; padding: 14px 14px 16px; font-size: 15px; font-weight: 600; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; }
+.shots img { width: 100%; height: auto; border-radius: 18px; display: block; }
+.faq p { border: 2px solid #dedad2; border-radius: 8px; padding: 14px 16px; margin: 0 0 10px; font-size: 15.5px; font-weight: 600; }
+.faq b { display: block; font-weight: 900; margin-bottom: 2px; }
+footer { margin: 64px 0 40px; font-size: 13.5px; color: var(--mute); font-weight: 600; }
+footer a { margin-right: 14px; }
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; } .shots { grid-template-columns: 1fr 1fr; } th, td { padding: 10px 10px; } tbody th { width: auto; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="img/icon-180.png" alt=""><span>はんこ賞状</span><span class="sp"></span><a class="lang" href="#en">English</a></header>
+</div>
+<div class="band">
+  <div class="wrap hero">
+    <h1><span class="nb">賞状を作る。</span><span class="nb"><b>はんこ</b>も押す。</span></h1>
+    <p class="lead"><span class="nb">文例を選んで、名前を入れるだけ。</span><span class="nb">印刷も PDF も、授与式も。</span></p>
+    <a class="cta" href="https://apps.apple.com/app/id6846950437">App Store で見る</a>
+    <p class="free">iPhone・iPad / 透かしなし・広告なし</p>
+  </div>
+</div>
+<div class="wrap">
+  <h2>3 つの手順</h2>
+  <p class="sub">字の大きさと行の切れ目は、自動でそろいます。</p>
+  <div class="grid">
+    <div class="cell"><h3>1. 文例から選ぶ</h3><p>優勝・皆勤賞・感謝状・修了証・がんばったで賞 など 34 種。文は自由に直せます。</p></div>
+    <div class="cell"><h3>2. 名前を入れる</h3><p>受ける人と、贈る側の名前を入れます。名簿から、全員ぶんをまとめて作れます。</p></div>
+    <div class="cell"><h3>3. はんこを押して刷る</h3><p>はんこの字は、贈る側の名前から自動で。印刷・PDF・画像の 3 つの出し方。</p></div>
+  </div>
+
+  <h2>画面</h2>
+  <div class="shots">
+    <img src="img/ja-1.jpg" alt="賞状を作る画面" loading="lazy"><img src="img/ja-2.jpg" alt="はんこを押す画面" loading="lazy"><img src="img/ja-3.jpg" alt="印刷・PDF・画像で出す画面" loading="lazy"><img src="img/ja-7.jpg" alt="授与式の画面" loading="lazy">
+  </div>
+
+  <h2>賞状の作法を、自動で</h2>
+  <div class="scroll"><table>
+    <tbody>
+      <tr><th>並び</th><td>縦書きは右から、表題・受ける人・文・日付・贈る側の順に置きます。</td></tr>
+      <tr><th>句読点</th><td>付けずに、1 字あけます(残すこともできます)。</td></tr>
+      <tr><th>日付と数字</th><td>縦書きでは漢数字に直します(令和九年三月二十日)。</td></tr>
+      <tr><th>行の切れ目</th><td>言葉の切れ目で折ります。自分で改行しても決められます。</td></tr>
+      <tr><th>はんこ</th><td>贈る側の名前の終わりに、重ねて押します。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>無料とフル版</h2>
+  <p class="sub">フル版は 1 回の支払いです。月額ではありません。</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>無料</th><th>フル版</th></tr></thead>
+    <tbody>
+      <tr><th>作る・出す</th><td>文例 34・はんこ・印刷・PDF・画像・授与式</td><td>同じ</td></tr>
+      <tr><th>枠</th><td>3 種(雷文の金・月桂樹・星と旗)</td><td>10 種(七宝・唐草・市松・桜 ほか)</td></tr>
+      <tr><th>字体</th><td>4 種(毛筆・明朝・マジック・英字)</td><td>8 種(行書・太い明朝・教科書体・極太)</td></tr>
+      <tr><th>名簿</th><td>3 人まで</td><td>40 人まで</td></tr>
+      <tr><th>用紙</th><td>A4・レター</td><td>B5・B4・A3 も。賞状用紙にも刷れます</td></tr>
+      <tr><th>保存</th><td>3 件</td><td>200 件</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>よくある質問</h2>
+  <div class="faq">
+    <p><b>透かしは入りますか。</b>入りません。無料のままでも、そのまま印刷できます。広告も出ません。</p>
+    <p><b>コンビニで刷れますか。</b>「PDF を送る」で、コンビニの印刷アプリへ渡せます。</p>
+    <p><b>このはんこは、印鑑の代わりになりますか。</b>なりません。賞状を飾るための絵です。実在する団体や人の印に見せかける使い方は、しないでください。</p>
+    <p><b>写真やロゴは入れられますか。</b>今の版では、入れられません。</p>
+  </div>
+
+  <section id="en" lang="en">
+    <h2>Hanko: Award Certificate Maker</h2>
+    <p class="sub">For iPhone and iPad. No ads, no watermark.</p>
+    <div class="faq">
+      <p><b>What it does</b>Pick a template, type a name, stamp a red seal, then print or share a PDF. Make one for everyone from a list, and present it on screen with a drum roll.</p>
+      <p><b>Free and full version</b>Making, printing and sharing are free. The full version (one-time purchase) adds 7 frames, 4 fonts, lists of up to 40 names, pre-framed paper and more paper sizes.</p>
+    </div>
+    <div class="shots">
+      <img src="img/en-1.jpg" alt="Making a certificate" loading="lazy"><img src="img/en-2.jpg" alt="Stamping the seal" loading="lazy"><img src="img/en-3.jpg" alt="Print and share" loading="lazy"><img src="img/en-7.jpg" alt="Award ceremony" loading="lazy">
+    </div>
+  </section>
+
+  <footer>
+    <a href="privacy.html">プライバシーポリシー</a><a href="support.html">サポート</a><a href="privacy.html#en">Privacy</a><a href="support.html#en">Support</a><a href="../">tekitooosan</a>
+  </footer>
+</div>
+</body>
+</html>
